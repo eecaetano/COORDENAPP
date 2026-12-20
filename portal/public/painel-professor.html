@@ -1,196 +1,118 @@
-<html lang="pt-BR" data-bry-content-script-bryweb="1" data-bry-content-script-bryweb-analytics="1"><head><style data-merge-styles="true"></style>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel do Professor — Gestão de Desempenho</title>
-<link rel="stylesheet" href="style.css">
-<meta id="bbafmabaelnnkondpfpjmdklbmfnbmol"><meta id="nedeegdmhlnmboboahchfpkmdnnemapd"><meta id="dcngeagmmhegagicpcmpinaoklddcgon"></head>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do Professor — COORDENAPP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header>
-  <b>PAINEL DO PROFESSOR</b>
-  <span>Simulador de Gestão de Desempenho</span>
-</header>
+<header><b>COORDENAPP</b><span>Planos de aula e acompanhamento pedagógico</span></header>
 <main>
   <section class="card" id="loginProfessor">
     <small>ACESSO RESTRITO</small>
-    <h1>Acesso ao Painel do Professor</h1>
-    <p>Informe o código de acesso para visualizar os resultados do Simulador de Gestão de Desempenho.</p>
-    <label>Senha/código
-      <input id="senhaProfessor" type="password" inputmode="numeric" autocomplete="off" placeholder="Digite o código de acesso">
+    <h1>Acesso ao COORDENAPP</h1>
+    <p>Informe o código entregue para seu perfil.</p>
+    <label>Código de acesso
+      <input id="codigoAcesso" type="password" autocomplete="off" placeholder="Digite seu código">
     </label>
-    <button id="entrarProfessor">Acessar painel</button>
-    <p id="erroProfessor" style="display:none;color:#b42318;font-weight:700">Senha/código incorreto.</p>
-    <p><a href="index.html">← Voltar ao simulador</a></p>
+    <button id="entrar">Acessar painel</button>
+    <p id="erroAcesso" style="display:none;color:#b42318;font-weight:700">Código incorreto.</p>
   </section>
-  <section class="card" id="painelProfessor" style="display:none">
-    <h1>Resultados do Simulador de Gestão de Desempenho</h1>
-    <p>Os resultados são consultados exclusivamente no sistema <strong>simula_desempenho</strong>, na aba <strong>DESEMPENHO</strong>.</p>
-    <button id="atualizarResultados">Atualizar resultados</button>
-    <a href="https://docs.google.com/spreadsheets/d/17YjoP4JBzUITlu3XaEWEz7amYsUvEAZ9LBcfdKR-DR0/edit?gid=977469903#gid=977469903" target="_blank" rel="noopener" style="display:inline-block;margin-left:8px;padding:10px 16px;border-radius:8px;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700">Consultar dados na planilha</a>
-    <button id="sairProfessor" style="margin-left:8px">Sair</button>
-    <div id="statusResultados" class="notice">Aguardando consulta...</div>
+  <section class="card" id="painel" style="display:none">
+    <h1>Envios de planos de aula</h1>
+    <button id="atualizar">Atualizar envios</button>
+    <button id="sair" style="margin-left:8px">Sair</button>
+    <div id="status" class="notice">Aguardando consulta...</div>
     <div id="out"></div>
   </section>
 </main>
 <script>
-const CODIGO_PROFESSOR = "131313";
-const API_URL = "https://script.google.com/macros/s/AKfycbyJ0eRDfjHPulR9tqv-yvtEy_NvOXPEUeJvYIkMrKUc_3r9Z6qseP9Mni2TkKoOqxTx/exec";
+const CODIGO_PROFESSOR = "038143";
+const CODIGO_ADMINISTRADOR = "Caetano@2027";
+const API_URL = "https://script.google.com/macros/s/AKfycbxm-ch4vGaplBG6UHo9DhjMnfOz7OgfYTtIc-frTbVIvygTe3IwiDQVBizfHtn7wVVPEA/exec";
+const CHAVE_SESSAO = "coordenappPainelAutorizado";
 
 function escapar(v) {
   return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
 function liberarPainel() {
-  const senha = document.querySelector("#senhaProfessor").value.trim();
-  if (senha !== CODIGO_PROFESSOR) {
-    document.querySelector("#erroProfessor").style.display = "block";
-    document.querySelector("#senhaProfessor").focus();
+  const codigo = document.querySelector("#codigoAcesso").value.trim();
+  let perfil = "";
+  if (codigo === CODIGO_PROFESSOR) perfil = "professor";
+  if (codigo === CODIGO_ADMINISTRADOR) perfil = "administrador";
+  if (!perfil) {
+    document.querySelector("#erroAcesso").style.display = "block";
+    document.querySelector("#codigoAcesso").focus();
     return;
   }
-  sessionStorage.setItem("painelGestaoDesempenhoAutorizado", "1");
-  document.querySelector("#erroProfessor").style.display = "none";
+  sessionStorage.setItem(CHAVE_SESSAO, perfil);
+  abrirPainel();
+}
+
+function abrirPainel() {
+  document.querySelector("#erroAcesso").style.display = "none";
   document.querySelector("#loginProfessor").style.display = "none";
-  document.querySelector("#painelProfessor").style.display = "block";
-  carregarResultados();
+  document.querySelector("#painel").style.display = "block";
+  carregarEnvios();
 }
 
 function verificarAcesso() {
-  if (sessionStorage.getItem("painelGestaoDesempenhoAutorizado") === "1") {
-    document.querySelector("#loginProfessor").style.display = "none";
-    document.querySelector("#painelProfessor").style.display = "block";
-    carregarResultados();
-  }
+  if (sessionStorage.getItem(CHAVE_SESSAO)) abrirPainel();
 }
 
 function sairPainel() {
-  sessionStorage.removeItem("painelGestaoDesempenhoAutorizado");
-  document.querySelector("#painelProfessor").style.display = "none";
+  sessionStorage.removeItem(CHAVE_SESSAO);
+  document.querySelector("#painel").style.display = "none";
   document.querySelector("#loginProfessor").style.display = "block";
-  document.querySelector("#senhaProfessor").value = "";
-  document.querySelector("#senhaProfessor").focus();
+  document.querySelector("#codigoAcesso").value = "";
+  document.querySelector("#codigoAcesso").focus();
 }
 
-async function carregarResultados() {
-  const status = document.querySelector("#statusResultados");
-  status.textContent = "Consultando resultados do Simulador de Gestão de Desempenho...";
+async function carregarEnvios() {
+  const status = document.querySelector("#status");
+  status.textContent = "Consultando envios no Google Drive...";
   try {
-    const resposta = await fetch(API_URL + "?acao=resultados&t=" + Date.now(), { method:"GET", cache:"no-store" });
+    const resposta = await fetch(API_URL + "?acao=envios&t=" + Date.now(), { method: "GET", cache: "no-store" });
     if (!resposta.ok) throw new Error("HTTP " + resposta.status);
     const dados = await resposta.json();
     if (!dados || dados.ok !== true) throw new Error("Resposta inválida da API.");
-    renderResultados(Array.isArray(dados.resultados) ? dados.resultados : []);
-    status.textContent = "Resultados atualizados. Fonte: simula_desempenho / DESEMPENHO.";
+    renderEnvios(Array.isArray(dados.envios) ? dados.envios : []);
+    status.textContent = "Envios atualizados. Fonte: COORDENAPP / Google Drive.";
   } catch (erro) {
     console.error(erro);
-    status.innerHTML = "<strong>Não foi possível consultar os resultados.</strong><br>Verifique a implantação do Apps Script e tente novamente.";
+    status.innerHTML = "<strong>Não foi possível consultar os envios.</strong><br>Verifique a implantação da API COORDENAPP e tente novamente.";
   }
-}
-
-function numero(v) {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function parseObjeto(valor) {
-  if (!valor) return {};
-  if (typeof valor === "object") return valor;
-  try { return JSON.parse(valor); } catch (e) { return {}; }
 }
 
 function formatarData(valor) {
   if (!valor) return "";
-  const d = new Date(valor);
-  if (Number.isNaN(d.getTime())) return escapar(valor);
-  return d.toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"});
+  const data = new Date(valor);
+  return Number.isNaN(data.getTime()) ? escapar(valor) : data.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
 
-function renderResultados(data) {
-  data = data || [];
-  if (!data.length) {
-    document.querySelector("#out").innerHTML = "<h2>Nenhum resultado registrado</h2>";
+function renderEnvios(envios) {
+  if (!envios.length) {
+    document.querySelector("#out").innerHTML = "<h2>Nenhum plano enviado</h2>";
     return;
   }
-
-  const totalParticipantes = data.length;
-  const mediaNotas = data.reduce((s,x) => s + numero(x["Nota"]),0) / totalParticipantes;
-  const mediaPontos = data.reduce((s,x) => s + numero(x["Total"]),0) / totalParticipantes;
-  const mediaMax = data.reduce((s,x) => s + numero(x["Máximo"]),0) / totalParticipantes;
-
-  window.resultadosPainel = data;
-
-  const rows = data.map(function(x, indice) {
-    return "<tr>" +
-      "<td>" + escapar(x["Participante"]) + "</td>" +
-      "<td>" + escapar(x["Série"]) + "</td>" +
-      "<td>" + escapar(x["Turma"]) + "</td>" +
-      "<td>" + escapar(x["Colaborador"]) + "</td>" +
-      "<td>" + escapar(x["Nota"]) + "</td>" +
-      "<td>" + escapar(x["Total"]) + "/" + escapar(x["Máximo"]) + "</td>" +
-      "<td>" + escapar(formatarData(x["Data/Hora"])) + "</td>" +
-      "<td><button type='button' onclick='mostrarDetalhes(" + indice + ")'>Detalhes</button></td>" +
-      "</tr>";
+  const linhas = envios.map(function (envio) {
+    const arquivo = envio.fileUrl
+      ? "<a href='" + escapar(envio.fileUrl) + "' target='_blank' rel='noopener'>" + escapar(envio.arquivo || "Abrir PDF") + "</a>"
+      : escapar(envio.arquivo || "PDF pendente");
+    return "<tr><td>" + escapar(envio.professor) + "</td><td>" + escapar(envio.etapa) + "</td><td>" + escapar(envio.turma) + "</td><td>" + escapar(envio.disciplina) + "</td><td>" + arquivo + "</td><td>" + escapar(envio.status) + "</td><td>" + escapar(formatarData(envio.dataHora)) + "</td></tr>";
   }).join("");
-
-  document.querySelector("#out").innerHTML =
-    "<div class='grid'>" +
-      "<div class='notice'><div class='score'>" + Math.round(mediaNotas) + "</div>Nota média</div>" +
-      "<div class='notice'><div class='score'>" + Math.round(mediaPontos) + "</div>Pontuação média</div>" +
-      "<div class='notice'><div class='score'>" + Math.round(mediaMax) + "</div>Máximo médio</div>" +
-      "<div class='notice'><div class='score'>" + totalParticipantes + "</div>Resultado(s)</div>" +
-    "</div>" +
-    "<h2>Registros</h2>" +
-    "<div style='overflow-x:auto'><table>" +
-      "<tr><th>Participante</th><th>Série</th><th>Turma</th><th>Colaborador</th><th>Nota</th><th>Pontos</th><th>Data</th><th></th></tr>" +
-      rows +
-    "</table></div>" +
-    "<div id='detalhesResultado' style='margin-top:20px'></div>";
+  document.querySelector("#out").innerHTML = "<div style='overflow-x:auto'><table><thead><tr><th>Professor</th><th>Etapa</th><th>Turma</th><th>Disciplina</th><th>Arquivo</th><th>Status</th><th>Data</th></tr></thead><tbody>" + linhas + "</tbody></table></div>";
 }
 
-function mostrarDetalhes(indice) {
-  const x = window.resultadosPainel[indice];
-  if (!x) return;
-
-  const porEtapa = parseObjeto(x["Por etapa"]);
-  const descritores = parseObjeto(x["Descritores"]);
-  const respostas = parseObjeto(x["Respostas"]);
-  const producoes = parseObjeto(x["Produções"]);
-  const consequencias = parseObjeto(x["Consequências"]);
-
-  function blocoObjeto(obj) {
-    const chaves = Object.keys(obj || {});
-    if (!chaves.length) return "<em>Sem dados.</em>";
-    return chaves.map(function(k) {
-      return "<p><strong>" + escapar(k) + ":</strong> " +
-        escapar(typeof obj[k] === "object" ? JSON.stringify(obj[k]) : obj[k]) + "</p>";
-    }).join("");
-  }
-
-  document.querySelector("#detalhesResultado").innerHTML =
-    "<section class='card'>" +
-      "<h2>Detalhes da avaliação</h2>" +
-      "<p><strong>Participante:</strong> " + escapar(x["Participante"]) + "</p>" +
-      "<p><strong>Série:</strong> " + escapar(x["Série"]) + "</p>" +
-      "<p><strong>Turma:</strong> " + escapar(x["Turma"]) + "</p>" +
-      "<p><strong>Colaborador:</strong> " + escapar(x["Colaborador"]) + "</p>" +
-      "<p><strong>Nota:</strong> " + escapar(x["Nota"]) + "</p>" +
-      "<p><strong>Pontuação:</strong> " + escapar(x["Total"]) + "/" + escapar(x["Máximo"]) + "</p>" +
-      "<p><strong>Duração:</strong> " + escapar(x["Duração (min)"]) + " min</p>" +
-      "<h3>Por etapa</h3>" + blocoObjeto(porEtapa) +
-      "<h3>Descritores</h3>" + blocoObjeto(descritores) +
-      "<h3>Respostas</h3>" + blocoObjeto(respostas) +
-      "<h3>Produções</h3>" + blocoObjeto(producoes) +
-      "<h3>Consequências</h3>" + blocoObjeto(consequencias) +
-      "<h3>Dossiê do gestor</h3><p>" + escapar(x["Dossiê do gestor"]) + "</p>" +
-      "<p><button type='button' id='fecharDetalhes'>Fechar detalhes</button></p>" +
-    "</section>";
-  const fechar = document.querySelector("#fecharDetalhes");
-  if (fechar) fechar.addEventListener("click", function(){ document.querySelector("#detalhesResultado").innerHTML = ""; });
-}
-
-document.querySelector("#entrarProfessor").addEventListener("click", liberarPainel);
-document.querySelector("#senhaProfessor").addEventListener("keydown", function(e) { if (e.key === "Enter") liberarPainel(); });
-document.querySelector("#atualizarResultados").addEventListener("click", carregarResultados);
-document.querySelector("#sairProfessor").addEventListener("click", sairPainel);
+document.querySelector("#entrar").addEventListener("click", liberarPainel);
+document.querySelector("#codigoAcesso").addEventListener("keydown", function (evento) { if (evento.key === "Enter") liberarPainel(); });
+document.querySelector("#atualizar").addEventListener("click", carregarEnvios);
+document.querySelector("#sair").addEventListener("click", sairPainel);
 verificarAcesso();
 </script>
+</body>
+</html>
 
-<div id="capture_chrome1" data-v-app=""><div data-v-ac6fd69d="" class="wrap"></div><!----></div><div id="capture_chrome" data-v-app=""><div data-v-ac6fd69d="" class="wrap"></div><!----></div></body></html>
+
