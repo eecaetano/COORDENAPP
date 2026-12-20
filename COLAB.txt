@@ -1,0 +1,119 @@
+# Aualiza as aplicações
+!apt-get update
+
+# 1️⃣ Monta o Google Drive
+from google.colab import drive
+drive.mount('/content/drive')
+
+import os
+# Lista o conteúdo da pasta 'planosdeaula' no seu Google Drive para verificar se está montado corretamente
+drive_path = '/content/drive/MyDrive/planosdeaula'
+if os.path.exists(drive_path):
+    print(f"Conteúdo da pasta {drive_path} no Google Drive:")
+    print(os.listdir(drive_path))
+else:
+    print(f"Pasta {drive_path} não encontrada no Google Drive. Verifique se o Drive está montado corretamente.")
+
+
+# Caminho base onde a árvore de pastas será criada (no Google Drive)
+base_path = os.path.join('/content/drive/MyDrive', "planosdeaula")
+
+def criar_pasta(caminho):
+    if not os.path.exists(caminho):
+        os.makedirs(caminho)
+        print(f"Pasta criada: {caminho}")
+    else:
+        print(f"Pasta já existe: {caminho}")
+
+# Árvore de diretórios
+estrutura = {
+    "Ensino Fundamental": {
+        "Anos Iniciais (1ª à 5ª Série)": {
+            f"{i}ª Série": ["Arte", "Classe Anos Iniciais", "Educação Física", "Língua Inglesa"]
+            for i in range(1, 6)
+        },
+        "Anos Finais": {
+            "6º Ano": [
+                "Arte", "Ciências", "Educação Física", "Educação Financeira", "Geografia", "História",
+                "Língua Inglesa", "Língua Portuguesa", "Matemática", "Projeto de Vida",
+                "Redação e Leitura", "Tecnologia e Inovação"
+            ],
+            "7º Ano": [
+                "Arte", "Ciências", "Educação Física", "Educação Financeira", "Geografia", "História",
+                "Língua Inglesa", "Língua Portuguesa", "Matemática", "Projeto de Vida",
+                "Redação e Leitura", "Tecnologia e Inovação"
+            ],
+            "8º Ano": [
+                "Arte", "Ciências", "Educação Física", "Geografia", "História",
+                "Língua Inglesa", "Língua Portuguesa", "Matemática",
+                "Orientação de Estudo – LP", "Orientação de Estudo – Matemática",
+                "Projeto de Vida", "Redação e Leitura"
+            ],
+            "9º Ano": [
+                "Arte", "Ciências", "Educação Física", "Geografia", "História",
+                "Língua Inglesa", "Língua Portuguesa", "Matemática",
+                "Orientação de Estudo – LP", "Orientação de Estudo – Matemática",
+                "Projeto de Vida", "Redação e Leitura"
+            ],
+        }
+    },
+    "Ensino Médio": {
+        "1º Ano": [
+            "Arte", "Biologia", "Educação Física", "Educação Financeira", "Filosofia", "Física",
+            "Geografia", "História", "Inglês", "Língua Portuguesa", "Matemática", "Química",
+            "Redação e Leitura"
+        ],
+        "2º Ano A - Humanas": [
+            "Biologia", "Educação Física", "Educação Financeira", "Empreendedorismo", "Física",
+            "Geografia", "História", "Liderança", "Língua Inglesa", "Língua Portuguesa",
+            "Matemática", "Oratória", "Programação", "Química", "Redação e Leitura", "Sociologia"
+        ],
+        "2º Ano B - Exatas": [
+            "Biologia", "Educação Física", "Educação Financeira", "Empreendedorismo", "Física",
+            "Geografia", "História", "Liderança", "Língua Inglesa", "Língua Portuguesa",
+            "Matemática", "Programação", "Química", "Redação e Leitura", "Sociologia"
+        ],
+    },
+    "Ensino Médio Técnico": {
+        "Disciplinas Comuns": [
+            "Biologia", "Educação Física", "Física", "Geografia", "História", "Língua Inglesa",
+            "Língua Portuguesa", "Matemática", "Química", "Sociologia"
+        ],
+        "Técnico em Administração de Empresas": {
+                "1º Ano": [
+               	"Fundamentos para a Vida Profissional"
+            ],
+         	"2º Ano": [
+                "Carreira e Competências p/ Mercado de Trabalho em Administração",
+                "Introdução à Administração e Legislação",
+                "Matemática Aplicada à Administração",
+		"Marketing Estratégico"
+            ],
+            "3º Ano": [
+                "Marketing Estratégico",
+                "Inovação e Desenvolvimento de Negócios",
+                "Gestão de Operações",
+                "Gestão Financeira e Contabilidade",
+		"Comunicação Empresarial",
+                "Projeto Multidisciplinar em Administração"
+            ]
+        }
+    }
+}
+
+# Função recursiva para criar diretórios
+def criar_estrutura(base, estrutura):
+    for nome, conteudo in estrutura.items():
+        caminho_atual = os.path.join(base, nome)
+        criar_pasta(caminho_atual)
+
+        if isinstance(conteudo, dict):
+            criar_estrutura(caminho_atual, conteudo)
+        elif isinstance(conteudo, list):
+            for subpasta in conteudo:
+                criar_pasta(os.path.join(caminho_atual, subpasta))
+
+# Execução do script
+if __name__ == "__main__":
+    criar_estrutura(base_path, estrutura)
+    print("\nCriação de pastas finalizada!")
