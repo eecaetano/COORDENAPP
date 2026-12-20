@@ -8,6 +8,45 @@ const ABA_ENVIO = "Envios do Portal";
 const PASTA_RAIZ = "planosdeaula";
 const TAMANHO_MAXIMO = 10 * 1024 * 1024;
 
+/** Endpoint exclusivo do COORDENAPP. */
+function doGet(e) {
+  const acao = String((e && e.parameter && e.parameter.acao) || "");
+  if (acao === "status") return resposta(200, "API COORDENAPP ativa", { projeto: "COORDENAPP" });
+  if (acao === "envios") return listarEnvios();
+  return resposta(400, "Ação inválida.");
+}
+
+function listarEnvios() {
+  try {
+    const envios = [];
+    Object.keys(PLANILHAS).forEach(function (etapaId) {
+      const planilha = SpreadsheetApp.openById(PLANILHAS[etapaId]);
+      const aba = planilha.getSheetByName(ABA_ENVIO);
+      if (!aba || aba.getLastRow() < 2) return;
+      const valores = aba.getDataRange().getValues();
+      for (let i = 1; i < valores.length; i += 1) {
+        envios.push({
+          dataHora: valores[i][0],
+          requestId: valores[i][1],
+          professor: valores[i][2],
+          etapa: valores[i][3],
+          turma: valores[i][4],
+          disciplina: valores[i][5],
+          arquivo: valores[i][6],
+          fileUrl: valores[i][7],
+          status: valores[i][8],
+          etapaId: etapaId,
+        });
+      }
+    });
+    envios.sort(function (a, b) { return new Date(b.dataHora).getTime() - new Date(a.dataHora).getTime(); });
+    return resposta(200, "Envios carregados", { envios: envios });
+  } catch (err) {
+    console.error(err);
+    return resposta(500, "Não foi possível consultar os envios.");
+  }
+}
+
 function doPost(e) {
   try {
     const secret = PropertiesService.getScriptProperties().getProperty("PORTAL_SHARED_SECRET");
