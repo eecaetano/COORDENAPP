@@ -1,0 +1,48 @@
+.plan-page { width: min(70rem, calc(100% - 2rem)); padding-top: 2.5rem; }
+.plan-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; margin-bottom: 1.5rem; }
+.plan-heading .intro { margin-bottom: 0; }
+.back-link { flex: 0 0 auto; color: var(--brand-dark); font-weight: 700; }
+.plan-sheet { padding: clamp(1.2rem, 3vw, 2.5rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--card); box-shadow: 0 8px 24px rgb(23 48 66 / 5%); }
+.school-header { padding-bottom: 1.2rem; border-bottom: 2px solid var(--brand); text-align: center; }
+.school-header p { margin: .25rem 0; font-size: .88rem; }
+.school-header .school-department { font-weight: 700; }
+.school-header h2 { margin: 1.5rem 0 0; color: var(--brand-dark); font-size: 1.4rem; letter-spacing: .04em; }
+.plan-fields { padding-top: 1.4rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.form-grid label, .long-field { display: grid; gap: .45rem; color: var(--ink); font-size: .94rem; font-weight: 700; }
+.form-span { grid-column: 1 / -1; }
+.plan-fields input, .plan-fields textarea { width: 100%; border: 1px solid #b9cbd1; border-radius: .55rem; padding: .75rem .8rem; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
+.plan-fields input:focus, .plan-fields textarea:focus { border-color: var(--brand); outline: 3px solid rgb(23 107 120 / 15%); }
+.plan-fields textarea { min-height: 7rem; resize: vertical; line-height: 1.5; }
+.long-field { margin-top: 1rem; }
+.plan-actions { margin-top: 1rem; }
+.button-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .7rem; }
+.button-primary, .button-secondary { border: 0; border-radius: .6rem; padding: .75rem 1.1rem; font: inherit; font-weight: 700; cursor: pointer; }
+.button-primary { background: var(--brand); color: white; }
+.button-primary:hover { background: var(--brand-dark); }
+.button-secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+.form-alert { padding: .75rem 1rem; border: 1px solid #e7b3ad; border-radius: .5rem; background: #fff4f2; color: #7c251c; }
+.integration-note { margin: 1rem 0 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.print-only { display: none; }
+@media (max-width: 600px) {
+  .plan-heading { display: block; }
+  .back-link { display: inline-block; margin-top: 1rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-span { grid-column: auto; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: white; color: #111; }
+  .no-print { display: none !important; }
+  .print-only { display: block; }
+  .plan-page { width: 100%; margin: 0; padding: 0; }
+  .plan-sheet { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .school-header { padding-bottom: 1rem; border-color: #333; }
+  .school-header p { font-size: 10pt; }
+  .school-header h2 { color: #111; font-size: 14pt; }
+  .print-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; margin-top: 1.2rem; }
+  .print-meta p { margin: .25rem 0; font-size: 10.5pt; }
+  .print-section { margin-top: .9rem; break-inside: avoid; }
+  .print-section h3 { margin: 0 0 .3rem; font-size: 10.5pt; }
+  .print-section p { margin: 0; white-space: pre-wrap; font-size: 10pt; line-height: 1.45; }
+}
