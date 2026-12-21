@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do Professor — COORDENAPP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><b>COORDENAPP</b><span>Planos de aula e acompanhamento pedagógico</span></header>
+<main>
+  <section class="card" id="loginProfessor">
+    <small>ACESSO RESTRITO</small>
+    <h1>Acesso ao COORDENAPP</h1>
+    <p>Informe o código entregue para seu perfil.</p>
+    <label>Código de acesso
+      <input id="codigoAcesso" type="password" autocomplete="off" placeholder="Digite seu código">
+    </label>
+    <button id="entrar">Acessar painel</button>
+    <p id="erroAcesso" style="display:none;color:#b42318;font-weight:700">Código incorreto.</p>
+  </section>
+  <section class="card" id="painel" style="display:none">
+    <h1>Envios de planos de aula</h1>
+    <button id="atualizar">Atualizar envios</button>
+    <button id="sair" style="margin-left:8px">Sair</button>
+    <div id="status" class="notice">Aguardando consulta...</div>
+    <div id="out"></div>
+  </section>
+</main>
+<script>
+const CODIGO_PROFESSOR = "038143";
+const CODIGO_ADMINISTRADOR = "Caetano@2027";
+const API_URL = "https://script.google.com/macros/s/AKfycbxm-ch4vGaplBG6UHo9DhjMnfOz7OgfYTtIc-frTbVIvygTe3IwiDQVBizfHtn7wVVPEA/exec";
+const CHAVE_SESSAO = "coordenappPainelAutorizado";
+
+function escapar(v) {
+  return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+function liberarPainel() {
+  const codigo = document.querySelector("#codigoAcesso").value.trim();
+  let perfil = "";
+  if (codigo === CODIGO_PROFESSOR) perfil = "professor";
+  if (codigo === CODIGO_ADMINISTRADOR) perfil = "administrador";
+  if (!perfil) {
+    document.querySelector("#erroAcesso").style.display = "block";
+    document.querySelector("#codigoAcesso").focus();
+    return;
+  }
+  sessionStorage.setItem(CHAVE_SESSAO, perfil);
+  abrirPainel();
+}
+
+function abrirPainel() {
+  document.querySelector("#erroAcesso").style.display = "none";
+  document.querySelector("#loginProfessor").style.display = "none";
+  document.querySelector("#painel").style.display = "block";
+  carregarEnvios();
+}
+
+function verificarAcesso() {
+  if (sessionStorage.getItem(CHAVE_SESSAO)) abrirPainel();
+}
+
+function sairPainel() {
+  sessionStorage.removeItem(CHAVE_SESSAO);
+  document.querySelector("#painel").style.display = "none";
+  document.querySelector("#loginProfessor").style.display = "block";
+  document.querySelector("#codigoAcesso").value = "";
+  document.querySelector("#codigoAcesso").focus();
+}
+
+async function carregarEnvios() {
+  const status = document.querySelector("#status");
+  status.textContent = "Consultando envios no Google Drive...";
+  try {
+    const resposta = await fetch(API_URL + "?acao=envios&t=" + Date.now(), { method: "GET", cache: "no-store" });
+    if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+    const dados = await resposta.json();
+    if (!dados || dados.ok !== true) throw new Error("Resposta inválida da API.");
+    renderEnvios(Array.isArray(dados.envios) ? dados.envios : []);
+    status.textContent = "Envios atualizados. Fonte: COORDENAPP / Google Drive.";
+  } catch (erro) {
+    console.error(erro);
+    status.innerHTML = "<strong>Não foi possível consultar os envios.</strong><br>Verifique a implantação da API COORDENAPP e tente novamente.";
+  }
+}
+
+function formatarData(valor) {
+  if (!valor) return "";
+  const data = new Date(valor);
+  return Number.isNaN(data.getTime()) ? escapar(valor) : data.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function renderEnvios(envios) {
+  if (!envios.length) {
+    document.querySelector("#out").innerHTML = "<h2>Nenhum plano enviado</h2>";
+    return;
+  }
+  const linhas = envios.map(function (envio) {
+    const arquivo = envio.fileUrl
+      ? "<a href='" + escapar(envio.fileUrl) + "' target='_blank' rel='noopener'>" + escapar(envio.arquivo || "Abrir PDF") + "</a>"
+      : escapar(envio.arquivo || "PDF pendente");
+    return "<tr><td>" + escapar(envio.professor) + "</td><td>" + escapar(envio.etapa) + "</td><td>" + escapar(envio.turma) + "</td><td>" + escapar(envio.disciplina) + "</td><td>" + arquivo + "</td><td>" + escapar(envio.status) + "</td><td>" + escapar(formatarData(envio.dataHora)) + "</td></tr>";
+  }).join("");
+  document.querySelector("#out").innerHTML = "<div style='overflow-x:auto'><table><thead><tr><th>Professor</th><th>Etapa</th><th>Turma</th><th>Disciplina</th><th>Arquivo</th><th>Status</th><th>Data</th></tr></thead><tbody>" + linhas + "</tbody></table></div>";
+}
+
+document.querySelector("#entrar").addEventListener("click", liberarPainel);
+document.querySelector("#codigoAcesso").addEventListener("keydown", function (evento) { if (evento.key === "Enter") liberarPainel(); });
+document.querySelector("#atualizar").addEventListener("click", carregarEnvios);
+document.querySelector("#sair").addEventListener("click", sairPainel);
+verificarAcesso();
+</script>
+</body>
+</html>
+
+
