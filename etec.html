@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google-site-verification" content="b8KaHWImWWwd-xVgA1gPscMohoivbbYUoVa5B4isd_s">
+
+    <title>Coordenação — COORDENAPP</title>
+
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #172b4d;
+            background: #f4f7fb;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 30px 20px;
+            background: #153e75;
+            color: white;
+            text-align: center;
+            width: 100%;
+        }
+
+        header b { font-size: 1.5rem; letter-spacing: 0.04em; }
+        header span { opacity: 0.9; font-size: 1rem; }
+
+        main { max-width: 1080px; margin: 40px auto; padding: 0 18px; }
+
+        .card {
+            background: white;
+            border: 1px solid #d9e2ef;
+            border-radius: 14px;
+            padding: 35px 25px;
+            margin: 18px auto;
+            box-shadow: 0 4px 16px #1d355710;
+            text-align: center;
+            max-width: 650px;
+        }
+
+        .card h1 { color: #153e75; font-size: clamp(1.5rem, 3vw, 2rem); margin: 12px 0; }
+        .card h2 { color: #153e75; }
+        .card p { color: #52657d; line-height: 1.6; }
+
+        small { font-weight: 700; color: #1a73e8; letter-spacing: 0.08em; }
+
+        label { display: grid; gap: 8px; margin: 20px 0; font-weight: 700; text-align: left; }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #aab8ca;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input:focus { outline: 2px solid #1a73e8; outline-offset: 2px; }
+
+        button {
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #1a73e8;
+            color: #ffffff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button:hover { background: #1558b0; }
+        button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
+
+        .notice {
+            margin: 20px 0;
+            padding: 14px;
+            background: #eef4fb;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        #erroAcesso { color: #b42318; font-weight: 700; }
+        #painel { max-width: 1080px; }
+
+        .acoes {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .botao-sair { background: #153e75; }
+        .botao-sair:hover { background: #0d2c55; }
+
+        .tabela-container { width: 100%; overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #d9e2ef;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th { background: #eef4fb; color: #153e75; font-weight: 700; }
+        tr:hover { background: #f8faff; }
+        a { color: #1558b0; }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #52657d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            main { margin-top: 20px; }
+            .card { padding: 25px 18px; }
+            header { padding: 25px 15px; }
+            header b { font-size: 1.3rem; }
+            header span { font-size: 0.9rem; }
+            button { font-size: 0.95rem; }
+            table { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <b>COORDENAPP</b>
+        <span>Planos de aula e acompanhamento pedagógico</span>
+    </header>
+
+    <main>
+        <section class="card" id="loginCoord">
+            <small>ACESSO RESTRITO</small>
+            <h1 id="tituloLogin">Coordenação</h1>
+            <p>Informe o código entregue para seu perfil.</p>
+
+            <label for="codigoAcesso">
+                Código de acesso
+                <input id="codigoAcesso" type="password" autocomplete="off" placeholder="Digite seu código">
+            </label>
+
+            <button type="button" id="entrar">Acessar painel</button>
+            <p id="erroAcesso" style="display:none;" role="alert">Código incorreto.</p>
+        </section>
+
+        <section class="card" id="painel" style="display:none;">
+            <h1 id="tituloPainel">Envios</h1>
+            <p id="subtituloPainel">Consulta direta da base desta coordenação no Google Drive.</p>
+
+            <div class="acoes">
+                <button type="button" id="atualizar">Atualizar dados</button>
+                <button type="button" id="sair" class="botao-sair">Sair</button>
+            </div>
+
+            <div id="status" class="notice" role="status" aria-live="polite">
+                Carregando...
+            </div>
+
+            <div id="out"></div>
+        </section>
+    </main>
+
+    <footer>
+        Escola Estadual Caetano de Campos
+    </footer>
+
+    <script>
+        // TROQUE ESTE OBJETO EM CADA PÁGINA INDIVIDUAL
+        const CONFIG_ETAPA = {
+        slug: "tecnico",
+        nome: "Ensino Técnico",
+        apiUrl: "https://script.google.com/macros/s/AKfycbxq5Z4n6u8HmIdl3QZ3hhXvtOc-BCMLSIEzV6nDD-wa718O9Y4qwnNpEBozO8zKFmXbZg/exec"
+        };
+
+        const CODIGOS_AUTORIZADOS = ["038143", "Caetano@2027"];
+        const CHAVE_SESSAO = "coordenapp_auth_" + CONFIG_ETAPA.slug;
+
+        document.title = "Coordenação — " + CONFIG_ETAPA.nome + " | COORDENAPP";
+        document.querySelector("#tituloLogin").textContent = "Coordenação — " + CONFIG_ETAPA.nome;
+        document.querySelector("#tituloPainel").textContent = "Envios — " + CONFIG_ETAPA.nome;
+
+        function escapar(v) {
+            return String(v == null ? "" : v)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatarData(valor) {
+            if (!valor) return "";
+            const data = new Date(valor);
+            return Number.isNaN(data.getTime())
+                ? escapar(valor)
+                : data.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+        }
+
+        function abrirPainel() {
+            document.querySelector("#erroAcesso").style.display = "none";
+            document.querySelector("#loginCoord").style.display = "none";
+            document.querySelector("#painel").style.display = "block";
+            carregarEnvios();
+        }
+
+        function liberarPainel() {
+            const codigo = document.querySelector("#codigoAcesso").value.trim();
+            if (!CODIGOS_AUTORIZADOS.includes(codigo)) {
+                document.querySelector("#erroAcesso").style.display = "block";
+                document.querySelector("#codigoAcesso").focus();
+                return;
+            }
+            sessionStorage.setItem(CHAVE_SESSAO, "ok");
+            abrirPainel();
+        }
+
+        function sairPainel() {
+            sessionStorage.removeItem(CHAVE_SESSAO);
+            document.querySelector("#painel").style.display = "none";
+            document.querySelector("#loginCoord").style.display = "block";
+            document.querySelector("#codigoAcesso").value = "";
+            document.querySelector("#out").innerHTML = "";
+            document.querySelector("#codigoAcesso").focus();
+        }
+
+        async function carregarEnvios() {
+            const status = document.querySelector("#status");
+            status.textContent = "Consultando " + CONFIG_ETAPA.nome + " no Google Drive...";
+
+            try {
+                const sep = CONFIG_ETAPA.apiUrl.includes("?") ? "&" : "?";
+                const url = CONFIG_ETAPA.apiUrl + sep + "acao=envios&t=" + Date.now();
+                const resposta = await fetch(url, { method: "GET", cache: "no-store" });
+                if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+
+                const dados = await resposta.json();
+                if (!dados || dados.ok !== true) throw new Error("Resposta inválida da API.");
+
+                renderEnvios(Array.isArray(dados.envios) ? dados.envios : []);
+                status.textContent = "Envios atualizados (" + CONFIG_ETAPA.nome + ").";
+            } catch (erro) {
+                console.error(erro);
+                status.innerHTML =
+                    "<strong>Não foi possível consultar " + escapar(CONFIG_ETAPA.nome) + ".</strong>" +
+                    "<br>Verifique a implantação do Apps Script dessa etapa.";
+            }
+        }
+
+        function renderEnvios(envios) {
+            const saida = document.querySelector("#out");
+            if (!envios.length) {
+                saida.innerHTML = "<h2>Nenhum plano enviado — " + escapar(CONFIG_ETAPA.nome) + "</h2>";
+                return;
+            }
+
+            const linhas = envios.map(function (envio) {
+                let arquivo = escapar(envio.arquivo || "Plano pendente");
+                if (envio.fileUrl) {
+                    try {
+                        const u = new URL(envio.fileUrl);
+                        if (u.protocol === "https:" || u.protocol === "http:") {
+                            arquivo = "<a href='" + escapar(u.href) + "' target='_blank' rel='noopener noreferrer'>" +
+                                escapar(envio.arquivo || "Abrir plano") + "</a>";
+                        }
+                    } catch (_) {}
+                }
+
+                return (
+                    "<tr>" +
+                    "<td>" + escapar(envio.professor) + "</td>" +
+                    "<td>" + escapar(envio.turma) + "</td>" +
+                    "<td>" + escapar(envio.disciplina) + "</td>" +
+                    "<td>" + escapar(formatarData(envio.dataPlano)) + "</td>" +
+                    "<td>" + arquivo + "</td>" +
+                    "<td>" + escapar(envio.status) + "</td>" +
+                    "<td>" + escapar(formatarData(envio.dataHora)) + "</td>" +
+                    "</tr>"
+                );
+            }).join("");
+
+            saida.innerHTML =
+                "<div class='tabela-container'><table><thead><tr>" +
+                "<th>Professor</th><th>Turma</th><th>Disciplina</th><th>Data do plano</th><th>Arquivo</th><th>Status</th><th>Enviado em</th>" +
+                "</tr></thead><tbody>" + linhas + "</tbody></table></div>";
+        }
+
+        document.querySelector("#entrar").addEventListener("click", liberarPainel);
+        document.querySelector("#codigoAcesso").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") liberarPainel();
+        });
+        document.querySelector("#atualizar").addEventListener("click", carregarEnvios);
+        document.querySelector("#sair").addEventListener("click", sairPainel);
+
+        if (sessionStorage.getItem(CHAVE_SESSAO) === "ok") abrirPainel();
+    </script>
+</body>
+</html>
