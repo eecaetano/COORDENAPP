@@ -344,68 +344,55 @@
 
             .btn {
                 width: 100%;
+            }        
+            @media (prefers-reduced-motion: reduce) {
+            .btn-neon {
+            transition: none;
             }
-            
-/* BOTÕES NEON - ENVIO DOS PLANOS */
+            }
+/* BOTÕES NEON - COORDENAPP */
 
-.btn-neon {
-    color: #172b4d;
-    font-weight: 800;
-    border: 2px solid transparent;
-    border-radius: 10px;
-    padding: 13px 22px;
-    transition: all 0.3s ease;
-    box-shadow: 0 0 8px var(--neon),
-                0 0 16px var(--neon);
+#sec-envio .botoes a.btn-amarelo {
+    background-color: #eaff00 !important;
+    color: #172b4d !important;
+    border: 2px solid #d4e600 !important;
+    box-shadow: 0 0 10px #eaff00, 0 0 20px #eaff00 !important;
 }
 
-/* Ensino Fundamental - Amarelo Neon */
-.btn-amarelo {
-    --neon: #eaff00;
-    background: #eaff00;
-    border-color: #d4e600;
+#sec-envio .botoes a.btn-verde {
+    background-color: #39ff14 !important;
+    color: #172b4d !important;
+    border: 2px solid #25d60b !important;
+    box-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14 !important;
 }
 
-/* Ensino Médio - Verde Neon */
-.btn-verde {
-    --neon: #39ff14;
-    background: #39ff14;
-    border-color: #25d60b;
+#sec-envio .botoes a.btn-laranja {
+    background-color: #ff8c00 !important;
+    color: #172b4d !important;
+    border: 2px solid #e67e00 !important;
+    box-shadow: 0 0 10px #ff8c00, 0 0 20px #ff8c00 !important;
 }
 
-/* Ensino Técnico - Laranja Neon */
-.btn-laranja {
-    --neon: #ff8c00;
-    background: #ff8c00;
-    border-color: #e67e00;
+#sec-envio .botoes a.btn-neon {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Efeito luminoso ao passar o mouse */
-.btn-neon:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0 12px var(--neon),
-                0 0 25px var(--neon),
-                0 0 40px var(--neon);
+#sec-envio .botoes a.btn-neon:hover {
+    transform: translateY(-4px);
     filter: brightness(1.08);
 }
 
-/* Efeito ao clicar */
-.btn-neon:active {
-    transform: scale(0.97);
-}
-
-/* Acessibilidade */
-.btn-neon:focus-visible {
+#sec-envio .botoes a.btn-neon:focus-visible {
     outline: 3px solid #153e75;
     outline-offset: 4px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .btn-neon {
-        transition: none;
-    }
-}
-        
     </style>
 </head>
 <body>
@@ -496,40 +483,30 @@
         Já tem o PDF pronto? Escolha o formulário
         correspondente à etapa de ensino:
     </p>
+<div class="botoes">
 
-    <div class="botoes">
+    <a class="btn btn-neon btn-amarelo"
+       href="https://forms.gle/FZvnmXzidnMc7vq27"
+       target="_blank"
+       rel="noopener noreferrer">
+        Ensino Fundamental
+    </a>
 
-        <!-- Ensino Fundamental - Amarelo Neon -->
-        <a
-            class="btn btn-neon btn-amarelo"
-            href="https://forms.gle/FZvnmXzidnMc7vq27"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            Ensino Fundamental
-        </a>
+    <a class="btn btn-neon btn-verde"
+       href="https://forms.gle/85jqm4ykP8sGZWiV9"
+       target="_blank"
+       rel="noopener noreferrer">
+        Ensino Médio
+    </a>
 
-        <!-- Ensino Médio - Verde Neon -->
-        <a
-            class="btn btn-neon btn-verde"
-            href="https://forms.gle/85jqm4ykP8sGZWiV9"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            Ensino Médio
-        </a>
+    <a class="btn btn-neon btn-laranja"
+       href="https://forms.gle/hbzD61mjLQcKfD6i9"
+       target="_blank"
+       rel="noopener noreferrer">
+        Ensino Técnico
+    </a>
 
-        <!-- Ensino Técnico - Laranja Neon -->
-        <a
-            class="btn btn-neon btn-laranja"
-            href="https://forms.gle/hbzD61mjLQcKfD6i9"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            Ensino Técnico
-        </a>
-
-    </div>
+</div>
 
 </section>
         <!-- Certidões de Antecedentes Criminais (antes de documentos institucionais) -->
