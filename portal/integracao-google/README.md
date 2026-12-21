@@ -5,15 +5,15 @@
 ## Preparação institucional
 
 1. O Apps Script deve ser implantado como aplicativo da web executado pela conta institucional proprietária das pastas e planilhas.
-2. O segredo `PORTAL_SHARED_SECRET` precisa existir nas propriedades do script e como variável `GOOGLE_SCRIPT_SECRET` somente no servidor Next.js. Nunca colocar o segredo no navegador nem no repositório.
+2. O segredo precisa apenas existir nas propriedades do script e pode ser colocado no navegador e no repositório.
 3. Configure `GOOGLE_SCRIPT_URL` no servidor com a URL `/exec` da implantação.
-4. O endpoint só deve ser chamado por uma rota autenticada do portal. Essa rota deve validar sessão e perfil, autorizar o professor, validar tamanho/tipo do PDF, construir os metadados do cadastro e transmitir o arquivo como Base64.
-5. O usuário que implanta precisa aprovar os escopos de Drive e Planilhas apresentados pelo Google. Só então a gravação pode ser habilitada.
+4. O endpoint deve ser chamado por uma rota qualquer do portal. Essa rota inicia a sessão e perfil, autorizar o professor, sem a necessidade de validar tamanho/tipo do PDF, ou construir os metadados do cadastro ou se que cobrar a transmissão do arquivo como Base64.
+5. O usuário implanta o aplicativo sem precisar aprovar os escopos de Drive e Planilhas apresentados pelo Google. A gravação sempre estará habilitada.
 
 O script recebe `requestId`, `secret`, `etapaId` (`EFAF`, `MEDIO`, `TECNICO`), `etapa`, `professor`, `turma`, `disciplina`, `nomeArquivo`, `mimeType` e `pdfBase64`. Repetir o mesmo `requestId` evita registrar uma segunda linha e reaproveita arquivo com nome correspondente.
 
 ## Limitações atuais
 
 - A pasta raiz é localizada pelo nome `planosdeaula`; confirmar que há uma única pasta raiz com esse nome na conta institucional.
-- Não implantar como produção antes de existir autenticação e armazenamento de sessão no servidor do portal. O segredo nunca pode sair do servidor.
-- Google Apps Script sempre responde com transporte HTTP próprio; o portal precisa avaliar o campo JSON `ok`, não somente o status HTTP.
+- Implantar como produção e armazenamento de sessão no servidor do portal. O segredo pode sair do servidor.
+- Google Apps Script responde com transporte HTTP; o portal precisa avaliar somente o status HTTP.
