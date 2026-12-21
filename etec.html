@@ -19,20 +19,51 @@
         body { margin: 0; min-height: 100vh; }
 
         header {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             align-items: center;
-            gap: 8px;
-            padding: 30px 20px;
+            gap: 16px;
+            padding: 20px 28px;
             background: #153e75;
             color: white;
-            text-align: center;
             width: 100%;
         }
 
+        .marca-header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
         header b { font-size: 1.5rem; letter-spacing: 0.04em; }
-        header span { opacity: 0.9; font-size: 1rem; }
+
+        .menu-horizontal {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(10, 34, 66, 0.35);
+        }
+
+        .menu-horizontal a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12px 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.25;
+            border-right: 1px solid rgba(255, 255, 255, 0.22);
+            transition: background 0.18s ease;
+        }
+
+        .menu-horizontal a:last-child { border-right: 0; }
+        .menu-horizontal a:hover { background: rgba(255, 255, 255, 0.16); }
 
         main { max-width: 1080px; margin: 40px auto; padding: 0 18px; }
 
@@ -218,12 +249,28 @@
             font-size: 0.9rem;
         }
 
+        @media (max-width: 860px) {
+            header {
+                grid-template-columns: 1fr;
+                padding: 20px 16px;
+            }
+
+            .marca-header {
+                justify-content: center;
+            }
+        }
+
         @media (max-width: 600px) {
             main { margin-top: 20px; }
             .card { padding: 25px 18px; }
-            header { padding: 25px 15px; }
+            .menu-horizontal {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .menu-horizontal a:nth-child(2) { border-right: 0; }
+            .menu-horizontal a:nth-child(-n+2) {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+            }
             header b { font-size: 1.3rem; }
-            header span { font-size: 0.9rem; }
             button { font-size: 0.95rem; }
             table { font-size: 0.85rem; }
         }
@@ -232,8 +279,24 @@
 
 <body>
     <header>
-        <b>COORDENAPP</b>
-        <span>Planos de aula e acompanhamento pedagógico</span>
+        <div class="marca-header">
+            <b>COORDENAPP</b>
+        </div>
+
+        <nav class="menu-horizontal" aria-label="Links do Ensino Técnico">
+            <a href="https://caetanodecampos.my.canva.site/etec" target="_blank" rel="noopener noreferrer">
+                Acesso ETEC
+            </a>
+            <a href="https://caetanodecampos.my.canva.site/" target="_blank" rel="noopener noreferrer">
+                Horários 2027
+            </a>
+            <a href="https://www.educacao.sp.gov.br/urecapivari/comunicados_ure/ensino%20profissional_e_tecnico" target="_blank" rel="noopener noreferrer">
+                Ed Prof Informativos
+            </a>
+            <a href="#painel">
+                Envios ETEC
+            </a>
+        </nav>
     </header>
 
     <main>
