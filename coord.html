@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google-site-verification" content="b8KaHWImWWwd-xVgA1gPscMohoivbbYUoVa5B4isd_s">
 
-    <title>Painel do Professor — COORDENAPP</title>
+    <title>Painel do Coordenador — COORDENAPP</title>
 
     <style>
         :root {
@@ -297,10 +297,10 @@
         <!-- PAINEL DE ENVIOS -->
         <section class="card" id="painel" style="display:none;">
 
-            <h1>Envios de planos de aula</h1>
-            <p>Selecione a etapa de ensino para consultar a planilha correspondente no Google Drive.</p>
+            <h1 id="tituloPainel">Envios de planos de aula</h1>
+            <p id="subtituloPainel">Selecione a etapa de ensino para consultar a planilha correspondente no Google Drive.</p>
 
-            <div class="etapas-consulta" role="tablist" aria-label="Etapas de ensino">
+            <div class="etapas-consulta" id="barraEtapas" role="tablist" aria-label="Etapas de ensino">
                 <button type="button" class="botao-etapa" data-etapa="fundamental" role="tab" aria-selected="false">
                     1. Ensino Fundamental
                 </button>
@@ -338,28 +338,36 @@
 
     <script>
         const CODIGO_PROFESSOR = "038143";
-        const CODIGO_ADMINISTRADOR = "Caetano@2027";
+        const CODIGO_COORDENADOR = "Caetano@2027";
 
-        // APIs PRÓPRIAS POR ETAPA (SUBSTITUA PELAS IMPLANTAÇÕES DE CADA PLANILHA)
+        // APIs independentes por etapa
         const APIS_POR_ETAPA = {
             fundamental: {
                 nome: "Ensino Fundamental",
-                apiUrl: "https://script.google.com/macros/s/AKfycbxm-ch4vGaplBG6UHo9DhjMnfOz7OgfYTtIc-frTbVIvygTe3IwiDQVBizfHtn7wVVPEA/exec"
+                apiUrl: "https://script.google.com/macros/s/AKfycbyaVj4S63UZb1oTv05QaPrkpCtMjeuFFG4umJu1rGY176w-JTAYWvLXSpMaWv--guU1/exec"
             },
             medio: {
                 nome: "Ensino Médio",
-                apiUrl: "COLE_A_URL_DA_API_ENSINO_MEDIO_AQUI"
+                apiUrl: "https://script.google.com/macros/s/AKfycbyg5iv5FWIGYMelhMpKv3W0seBNs1GfxXb9YIu5c4ZrJkY7OLA5SVgTWN7uRvWGWvJH/exec"
             },
             tecnico: {
                 nome: "Ensino Técnico",
-                apiUrl: "COLE_A_URL_DA_API_ENSINO_TECNICO_AQUI"
+                apiUrl: "https://script.google.com/macros/s/AKfycbxq5Z4n6u8HmIdl3QZ3hhXvtOc-BCMLSIEzV6nDD-wa718O9Y4qwnNpEBozO8zKFmXbZg/exec"
             }
         };
 
         const CHAVE_SESSAO = "coordenappPainelAutorizado";
         const CHAVE_ETAPA = "coordenappEtapaAtiva";
 
-        let etapaAtiva = sessionStorage.getItem(CHAVE_ETAPA) || "fundamental";
+        function lerEtapaDaUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const paramEtapa = (params.get("etapa") || "").toLowerCase();
+            const hashEtapa = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+            const candidata = paramEtapa || hashEtapa;
+            return APIS_POR_ETAPA[candidata] ? candidata : "";
+        }
+
+        let etapaAtiva = lerEtapaDaUrl() || sessionStorage.getItem(CHAVE_ETAPA) || "fundamental";
 
         function escapar(v) {
             return String(v == null ? "" : v)
@@ -382,7 +390,7 @@
 
             let perfil = "";
             if (codigo === CODIGO_PROFESSOR) perfil = "professor";
-            if (codigo === CODIGO_ADMINISTRADOR) perfil = "administrador";
+            if (codigo === CODIGO_COORDENADOR) perfil = "coordenador";
 
             if (!perfil) {
                 document.querySelector("#erroAcesso").style.display = "block";
@@ -399,13 +407,17 @@
             document.querySelector("#loginProfessor").style.display = "none";
             document.querySelector("#painel").style.display = "block";
 
+            etapaAtiva = lerEtapaDaUrl() || etapaAtiva;
+            document.querySelector("#tituloPainel").textContent =
+                "Envios — " + APIS_POR_ETAPA[etapaAtiva].nome;
+
             atualizarAbasEtapa();
             carregarEnvios(etapaAtiva);
         }
 
         function verificarAcesso() {
             const perfil = sessionStorage.getItem(CHAVE_SESSAO);
-            if (perfil === "professor" || perfil === "administrador") {
+            if (perfil === "professor" || perfil === "coordenador") {
                 abrirPainel();
             }
         }
@@ -431,27 +443,14 @@
 
             etapaAtiva = chaveEtapa;
             sessionStorage.setItem(CHAVE_ETAPA, etapaAtiva);
+            document.querySelector("#tituloPainel").textContent = "Envios — " + config.nome;
             atualizarAbasEtapa();
-
-            if (!config.apiUrl || config.apiUrl.startsWith("COLE_A_URL_")) {
-                saida.innerHTML = "";
-                status.innerHTML =
-                    "<strong>API não configurada para " + escapar(config.nome) + ".</strong>" +
-                    "<br>Informe a URL do Google Apps Script dessa etapa em <code>APIS_POR_ETAPA</code>.";
-                return;
-            }
 
             status.textContent = "Consultando " + config.nome + " no Google Drive...";
 
             try {
                 const separador = config.apiUrl.includes("?") ? "&" : "?";
-                const urlConsulta =
-                    config.apiUrl +
-                    separador +
-                    "acao=envios&etapa=" +
-                    encodeURIComponent(chaveEtapa) +
-                    "&t=" +
-                    Date.now();
+                const urlConsulta = config.apiUrl + separador + "acao=envios&t=" + Date.now();
 
                 const resposta = await fetch(urlConsulta, {
                     method: "GET",
@@ -516,11 +515,11 @@
                     arquivo = urlSegura
                         ? "<a href='" + escapar(urlSegura) +
                           "' target='_blank' rel='noopener noreferrer'>" +
-                          escapar(envio.arquivo || "Abrir PDF") +
+                          escapar(envio.arquivo || "Abrir plano") +
                           "</a>"
-                        : escapar(envio.arquivo || "PDF pendente");
+                        : escapar(envio.arquivo || "Plano pendente");
                 } else {
-                    arquivo = escapar(envio.arquivo || "PDF pendente");
+                    arquivo = escapar(envio.arquivo || "Plano pendente");
                 }
 
                 return (
@@ -529,6 +528,7 @@
                     "<td>" + escapar(envio.etapa || nomeEtapa) + "</td>" +
                     "<td>" + escapar(envio.turma) + "</td>" +
                     "<td>" + escapar(envio.disciplina) + "</td>" +
+                    "<td>" + escapar(formatarData(envio.dataPlano)) + "</td>" +
                     "<td>" + arquivo + "</td>" +
                     "<td>" + escapar(envio.status) + "</td>" +
                     "<td>" + escapar(formatarData(envio.dataHora)) + "</td>" +
@@ -546,9 +546,10 @@
                                 "<th>Etapa</th>" +
                                 "<th>Turma</th>" +
                                 "<th>Disciplina</th>" +
+                                "<th>Data do plano</th>" +
                                 "<th>Arquivo</th>" +
                                 "<th>Status</th>" +
-                                "<th>Data</th>" +
+                                "<th>Enviado em</th>" +
                             "</tr>" +
                         "</thead>" +
                         "<tbody>" +
@@ -583,5 +584,3 @@
 
 </body>
 </html>
-
-
