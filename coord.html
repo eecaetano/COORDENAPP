@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="google-site-verification"
-    content="b8KaHWImWWwd-xVgA1gPscMohoivbbYUoVa5B4isd_s">
+    <meta name="google-site-verification" content="b8KaHWImWWwd-xVgA1gPscMohoivbbYUoVa5B4isd_s">
+
     <title>Painel do Professor — COORDENAPP</title>
+
     <style>
         :root {
             font-family: Arial, Helvetica, sans-serif;
@@ -26,17 +27,19 @@
         header {
             display: flex;
             flex-direction: column;
+            justify-content: center;
             align-items: center;
             gap: 8px;
             padding: 30px 20px;
             background: #153e75;
             color: white;
             text-align: center;
+            width: 100%;
         }
 
-        header h1 {
-            margin: 0;
-            font-size: clamp(1.5rem, 3vw, 2rem);
+        header b {
+            font-size: 1.5rem;
+            letter-spacing: 0.04em;
         }
 
         header span {
@@ -61,9 +64,14 @@
             max-width: 650px;
         }
 
+        .card h1 {
+            color: #153e75;
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin: 12px 0;
+        }
+
         .card h2 {
             color: #153e75;
-            margin-top: 0;
         }
 
         .card p {
@@ -71,50 +79,118 @@
             line-height: 1.6;
         }
 
-        .botoes {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 18px;
-            margin-top: 30px;
+        small {
+            font-weight: 700;
+            color: #1a73e8;
+            letter-spacing: 0.08em;
         }
 
-        .botao {
-            display: block;
+        label {
+            display: grid;
+            gap: 8px;
+            margin: 20px 0;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        input {
             width: 100%;
-            max-width: 350px;
-            padding: 16px 24px;
-            border: none;
-            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #aab8ca;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input:focus {
+            outline: 2px solid #1a73e8;
+            outline-offset: 2px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 8px;
             background: #1a73e8;
             color: #ffffff;
-            font-size: 1.1rem;
-            font-weight: bold;
-            text-align: center;
-            text-decoration: none;
+            font: inherit;
+            font-weight: 700;
             cursor: pointer;
-            transition: background 0.3s ease,
-                        transform 0.2s ease,
-                        box-shadow 0.2s ease;
+            transition: background 0.2s ease;
         }
 
-        .botao:hover {
+        button:hover {
             background: #1558b0;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 12px #00000020;
         }
 
-        .botao:focus-visible {
+        button:focus-visible {
             outline: 3px solid #ffbf47;
             outline-offset: 3px;
         }
 
-        .botao.coordenador {
+        .notice {
+            margin: 20px 0;
+            padding: 14px;
+            background: #eef4fb;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        #erroAcesso {
+            color: #b42318;
+            font-weight: 700;
+        }
+
+        #painel {
+            max-width: 1080px;
+        }
+
+        .acoes {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .botao-sair {
             background: #153e75;
         }
 
-        .botao.coordenador:hover {
+        .botao-sair:hover {
             background: #0d2c55;
+        }
+
+        .tabela-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #d9e2ef;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #eef4fb;
+            color: #153e75;
+            font-weight: 700;
+        }
+
+        tr:hover {
+            background: #f8faff;
+        }
+
+        a {
+            color: #1558b0;
         }
 
         footer {
@@ -133,122 +209,385 @@
                 padding: 25px 18px;
             }
 
-            .botao {
-                font-size: 1rem;
-                padding: 15px;
+            header {
+                padding: 25px 15px;
+            }
+
+            header b {
+                font-size: 1.3rem;
+            }
+
+            header span {
+                font-size: 0.9rem;
+            }
+
+            button {
+                font-size: 0.95rem;
+            }
+
+            table {
+                font-size: 0.85rem;
             }
         }
-  </style>
+    </style>
 </head>
 
 <body>
 
+    <!-- CABEÇALHO CENTRALIZADO -->
     <header>
-<header><b>COORDENAPP</b><span>Planos de aula e acompanhamento pedagógico</span></header>
-<main>
-  <section class="card" id="loginProfessor">
-    <small>ACESSO RESTRITO</small>
-    <h1>Acesso ao COORDENAPP</h1>
-    <p>Informe o código entregue para seu perfil.</p>
-    <label>Código de acesso
-      <input id="codigoAcesso" type="password" autocomplete="off" placeholder="Digite seu código">
-    </label>
-    <button id="entrar">Acessar painel</button>
-    <p id="erroAcesso" style="display:none;color:#b42318;font-weight:700">Código incorreto.</p>
-  </section>
-  <section class="card" id="painel" style="display:none">
-    <h1>Envios de planos de aula</h1>
-    <button id="atualizar">Atualizar envios</button>
-    <button id="sair" style="margin-left:8px">Sair</button>
-    <div id="status" class="notice">Aguardando consulta...</div>
-    <div id="out"></div>
-  </section>
-</main>
-<script>
-const CODIGO_PROFESSOR = "038143";
-const CODIGO_ADMINISTRADOR = "Caetano@2027";
-const API_URL = "https://script.google.com/macros/s/AKfycbxm-ch4vGaplBG6UHo9DhjMnfOz7OgfYTtIc-frTbVIvygTe3IwiDQVBizfHtn7wVVPEA/exec";
-const CHAVE_SESSAO = "coordenappPainelAutorizado";
+        <b>COORDENAPP</b>
+        <span>Planos de aula e acompanhamento pedagógico</span>
+    </header>
 
-function escapar(v) {
-  return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-}
+    <main>
 
-function liberarPainel() {
-  const codigo = document.querySelector("#codigoAcesso").value.trim();
-  let perfil = "";
-  if (codigo === CODIGO_PROFESSOR) perfil = "professor";
-  if (codigo === CODIGO_ADMINISTRADOR) perfil = "administrador";
-  if (!perfil) {
-    document.querySelector("#erroAcesso").style.display = "block";
-    document.querySelector("#codigoAcesso").focus();
-    return;
-  }
-  sessionStorage.setItem(CHAVE_SESSAO, perfil);
-  abrirPainel();
-}
+        <!-- TELA DE LOGIN -->
+        <section class="card" id="loginProfessor">
 
-function abrirPainel() {
-  document.querySelector("#erroAcesso").style.display = "none";
-  document.querySelector("#loginProfessor").style.display = "none";
-  document.querySelector("#painel").style.display = "block";
-  carregarEnvios();
-}
+            <small>ACESSO RESTRITO</small>
 
-function verificarAcesso() {
-  if (sessionStorage.getItem(CHAVE_SESSAO)) abrirPainel();
-}
+            <h1>Acesso ao COORDENAPP</h1>
 
-function sairPainel() {
-  sessionStorage.removeItem(CHAVE_SESSAO);
-  document.querySelector("#painel").style.display = "none";
-  document.querySelector("#loginProfessor").style.display = "block";
-  document.querySelector("#codigoAcesso").value = "";
-  document.querySelector("#codigoAcesso").focus();
-}
+            <p>Informe o código entregue para seu perfil.</p>
 
-async function carregarEnvios() {
-  const status = document.querySelector("#status");
-  status.textContent = "Consultando envios no Google Drive...";
-  try {
-    const resposta = await fetch(API_URL + "?acao=envios&t=" + Date.now(), { method: "GET", cache: "no-store" });
-    if (!resposta.ok) throw new Error("HTTP " + resposta.status);
-    const dados = await resposta.json();
-    if (!dados || dados.ok !== true) throw new Error("Resposta inválida da API.");
-    renderEnvios(Array.isArray(dados.envios) ? dados.envios : []);
-    status.textContent = "Envios atualizados. Fonte: COORDENAPP / Google Drive.";
-  } catch (erro) {
-    console.error(erro);
-    status.innerHTML = "<strong>Não foi possível consultar os envios.</strong><br>Verifique a implantação da API COORDENAPP e tente novamente.";
-  }
-}
+            <label for="codigoAcesso">
+                Código de acesso
+                <input
+                    id="codigoAcesso"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="Digite seu código"
+                >
+            </label>
 
-function formatarData(valor) {
-  if (!valor) return "";
-  const data = new Date(valor);
-  return Number.isNaN(data.getTime()) ? escapar(valor) : data.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-}
+            <button type="button" id="entrar">
+                Acessar painel
+            </button>
 
-function renderEnvios(envios) {
-  if (!envios.length) {
-    document.querySelector("#out").innerHTML = "<h2>Nenhum plano enviado</h2>";
-    return;
-  }
-  const linhas = envios.map(function (envio) {
-    const arquivo = envio.fileUrl
-      ? "<a href='" + escapar(envio.fileUrl) + "' target='_blank' rel='noopener'>" + escapar(envio.arquivo || "Abrir PDF") + "</a>"
-      : escapar(envio.arquivo || "PDF pendente");
-    return "<tr><td>" + escapar(envio.professor) + "</td><td>" + escapar(envio.etapa) + "</td><td>" + escapar(envio.turma) + "</td><td>" + escapar(envio.disciplina) + "</td><td>" + arquivo + "</td><td>" + escapar(envio.status) + "</td><td>" + escapar(formatarData(envio.dataHora)) + "</td></tr>";
-  }).join("");
-  document.querySelector("#out").innerHTML = "<div style='overflow-x:auto'><table><thead><tr><th>Professor</th><th>Etapa</th><th>Turma</th><th>Disciplina</th><th>Arquivo</th><th>Status</th><th>Data</th></tr></thead><tbody>" + linhas + "</tbody></table></div>";
-}
+            <p id="erroAcesso" style="display:none;" role="alert">
+                Código incorreto.
+            </p>
 
-document.querySelector("#entrar").addEventListener("click", liberarPainel);
-document.querySelector("#codigoAcesso").addEventListener("keydown", function (evento) { if (evento.key === "Enter") liberarPainel(); });
-document.querySelector("#atualizar").addEventListener("click", carregarEnvios);
-document.querySelector("#sair").addEventListener("click", sairPainel);
-verificarAcesso();
-</script>
+        </section>
+
+        <!-- PAINEL DE ENVIOS -->
+        <section class="card" id="painel" style="display:none;">
+
+            <h1>Envios de planos de aula</h1>
+
+            <div class="acoes">
+
+                <button type="button" id="atualizar">
+                    Atualizar envios
+                </button>
+
+                <button type="button" id="sair" class="botao-sair">
+                    Sair
+                </button>
+
+            </div>
+
+            <div id="status" class="notice" role="status" aria-live="polite">
+                Aguardando consulta...
+            </div>
+
+            <div id="out"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Escola Estadual Caetano de Campos
+    </footer>
+
+    <script>
+        // CONFIGURAÇÕES DE ACESSO
+
+        const CODIGO_PROFESSOR = "038143";
+        const CODIGO_ADMINISTRADOR = "Caetano@2027";
+
+        // ENDEREÇO DA API GOOGLE APPS SCRIPT
+        const API_URL = "https://script.google.com/macros/s/AKfycbxm-ch4vGaplBG6UHo9DhjMnfOz7OgfYTtIc-frTbVIvygTe3IwiDQVBizfHtn7wVVPEA/exec";
+
+        const CHAVE_SESSAO = "coordenappPainelAutorizado";
+
+
+        // PROTEÇÃO DE CONTEÚDO HTML
+
+        function escapar(v) {
+            return String(v == null ? "" : v)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+
+        // LIBERAR ACESSO AO PAINEL
+
+        function liberarPainel() {
+
+            const codigo = document
+                .querySelector("#codigoAcesso")
+                .value.trim();
+
+            let perfil = "";
+
+            if (codigo === CODIGO_PROFESSOR) {
+                perfil = "professor";
+            }
+
+            if (codigo === CODIGO_ADMINISTRADOR) {
+                perfil = "administrador";
+            }
+
+            if (!perfil) {
+
+                document.querySelector("#erroAcesso")
+                    .style.display = "block";
+
+                document.querySelector("#codigoAcesso").focus();
+
+                return;
+            }
+
+            sessionStorage.setItem(CHAVE_SESSAO, perfil);
+
+            abrirPainel();
+        }
+
+
+        // ABRIR PAINEL
+
+        function abrirPainel() {
+
+            document.querySelector("#erroAcesso")
+                .style.display = "none";
+
+            document.querySelector("#loginProfessor")
+                .style.display = "none";
+
+            document.querySelector("#painel")
+                .style.display = "block";
+
+            carregarEnvios();
+        }
+
+
+        // VERIFICAR SESSÃO EXISTENTE
+
+        function verificarAcesso() {
+
+            const perfil = sessionStorage.getItem(CHAVE_SESSAO);
+
+            if (
+                perfil === "professor" ||
+                perfil === "administrador"
+            ) {
+                abrirPainel();
+            }
+        }
+
+
+        // SAIR DO PAINEL
+
+        function sairPainel() {
+
+            sessionStorage.removeItem(CHAVE_SESSAO);
+
+            document.querySelector("#painel")
+                .style.display = "none";
+
+            document.querySelector("#loginProfessor")
+                .style.display = "block";
+
+            document.querySelector("#codigoAcesso").value = "";
+
+            document.querySelector("#out").innerHTML = "";
+
+            document.querySelector("#codigoAcesso").focus();
+        }
+
+
+        // CONSULTAR ENVIOS NO GOOGLE DRIVE
+
+        async function carregarEnvios() {
+
+            const status = document.querySelector("#status");
+
+            status.textContent = "Consultando envios no Google Drive...";
+
+            try {
+
+                const resposta = await fetch(
+                    API_URL + "?acao=envios&t=" + Date.now(),
+                    {
+                        method: "GET",
+                        cache: "no-store"
+                    }
+                );
+
+                if (!resposta.ok) {
+                    throw new Error("HTTP " + resposta.status);
+                }
+
+                const dados = await resposta.json();
+
+                if (!dados || dados.ok !== true) {
+                    throw new Error("Resposta inválida da API.");
+                }
+
+                renderEnvios(
+                    Array.isArray(dados.envios)
+                        ? dados.envios
+                        : []
+                );
+
+                status.textContent =
+                    "Envios atualizados. Fonte: COORDENAPP / Google Drive.";
+
+            } catch (erro) {
+
+                console.error(erro);
+
+                status.innerHTML =
+                    "<strong>Não foi possível consultar os envios.</strong>" +
+                    "<br>Verifique a implantação da API COORDENAPP e tente novamente.";
+            }
+        }
+
+
+        // FORMATAR DATA
+
+        function formatarData(valor) {
+
+            if (!valor) {
+                return "";
+            }
+
+            const data = new Date(valor);
+
+            return Number.isNaN(data.getTime())
+                ? escapar(valor)
+                : data.toLocaleString("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short"
+                });
+        }
+
+
+        // EXIBIR ENVIOS
+
+        function renderEnvios(envios) {
+
+            const saida = document.querySelector("#out");
+
+            if (!envios.length) {
+
+                saida.innerHTML = "<h2>Nenhum plano enviado</h2>";
+
+                return;
+            }
+
+            const linhas = envios.map(function (envio) {
+
+                let arquivo;
+
+                if (envio.fileUrl) {
+
+                    let urlSegura = "";
+
+                    try {
+                        const url = new URL(envio.fileUrl);
+
+                        if (
+                            url.protocol === "https:" ||
+                            url.protocol === "http:"
+                        ) {
+                            urlSegura = url.href;
+                        }
+
+                    } catch (erro) {
+                        urlSegura = "";
+                    }
+
+                    arquivo = urlSegura
+                        ? "<a href='" + escapar(urlSegura) +
+                          "' target='_blank' rel='noopener noreferrer'>" +
+                          escapar(envio.arquivo || "Abrir PDF") +
+                          "</a>"
+                        : escapar(envio.arquivo || "PDF pendente");
+
+                } else {
+
+                    arquivo = escapar(envio.arquivo || "PDF pendente");
+                }
+
+                return (
+                    "<tr>" +
+                    "<td>" + escapar(envio.professor) + "</td>" +
+                    "<td>" + escapar(envio.etapa) + "</td>" +
+                    "<td>" + escapar(envio.turma) + "</td>" +
+                    "<td>" + escapar(envio.disciplina) + "</td>" +
+                    "<td>" + arquivo + "</td>" +
+                    "<td>" + escapar(envio.status) + "</td>" +
+                    "<td>" + escapar(formatarData(envio.dataHora)) + "</td>" +
+                    "</tr>"
+                );
+
+            }).join("");
+
+            saida.innerHTML =
+                "<div class='tabela-container'>" +
+                    "<table>" +
+                        "<thead>" +
+                            "<tr>" +
+                                "<th>Professor</th>" +
+                                "<th>Etapa</th>" +
+                                "<th>Turma</th>" +
+                                "<th>Disciplina</th>" +
+                                "<th>Arquivo</th>" +
+                                "<th>Status</th>" +
+                                "<th>Data</th>" +
+                            "</tr>" +
+                        "</thead>" +
+                        "<tbody>" +
+                            linhas +
+                        "</tbody>" +
+                    "</table>" +
+                "</div>";
+        }
+
+
+        // EVENTOS DOS BOTÕES
+
+        document.querySelector("#entrar")
+            .addEventListener("click", liberarPainel);
+
+        document.querySelector("#codigoAcesso")
+            .addEventListener("keydown", function (evento) {
+
+                if (evento.key === "Enter") {
+                    liberarPainel();
+                }
+            });
+
+        document.querySelector("#atualizar")
+            .addEventListener("click", carregarEnvios);
+
+        document.querySelector("#sair")
+            .addEventListener("click", sairPainel);
+
+
+        // INICIALIZAÇÃO
+
+        verificarAcesso();
+
+    </script>
+
 </body>
 </html>
 
