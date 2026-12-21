@@ -99,10 +99,105 @@
             margin-top: 16px;
         }
 
+        .botao-secundario { background: #eef4fb; color: #153e75; border: 1px solid #c5d5ea; }
+        .botao-secundario:hover { background: #dce8f7; }
+
         .botao-sair { background: #153e75; }
         .botao-sair:hover { background: #0d2c55; }
 
-        .tabela-container { width: 100%; overflow-x: auto; margin-top: 20px; }
+        /* Menu / Painel de gráficos de acompanhamento */
+        .menu-graficos {
+            margin: 20px 0;
+            border: 1px solid #d9e2ef;
+            border-radius: 12px;
+            background: #f9fbfe;
+            text-align: left;
+            overflow: hidden;
+        }
+
+        .menu-graficos-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px 18px;
+            background: #eef4fb;
+            border-bottom: 1px solid #d9e2ef;
+        }
+
+        .menu-graficos-topo strong { color: #153e75; font-size: 1rem; }
+
+        .menu-graficos-corpo { padding: 18px; display: grid; gap: 18px; }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .kpi {
+            background: #ffffff;
+            border: 1px solid #d9e2ef;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .kpi span { display: block; font-size: 0.82rem; color: #52657d; }
+        .kpi strong { display: block; margin-top: 4px; font-size: 1.45rem; color: #153e75; }
+
+        .grade-graficos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .grafico-box {
+            background: #ffffff;
+            border: 1px solid #d9e2ef;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .grafico-box h3 { margin: 0 0 12px; font-size: 0.98rem; color: #153e75; }
+
+        .barra-item {
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(95px, 130px) 1fr auto;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 8px;
+            margin-bottom: 6px;
+            background: transparent;
+            color: #172b4d;
+            font-weight: 600;
+            text-align: left;
+            border-radius: 6px;
+        }
+
+        .barra-item:hover { background: #eef4fb; }
+        .barra-item.ativo { background: #dce8f7; outline: 1px solid #153e75; }
+
+        .barra-rotulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+        .barra-trilha { height: 10px; background: #e8eef6; border-radius: 999px; overflow: hidden; }
+        .barra-preenchida { display: block; height: 100%; background: #153e75; border-radius: 999px; }
+        .barra-valor { font-size: 0.86rem; color: #153e75; }
+
+        .filtro-ativo-barra {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #eef4fb;
+            border-radius: 8px;
+            font-size: 0.92rem;
+        }
+
+        .tabela-container { width: 100%; overflow-x: auto; margin-top: 16px; }
         table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 
         th, td {
@@ -162,6 +257,9 @@
 
             <div class="acoes">
                 <button type="button" id="atualizar">Atualizar dados</button>
+                <button type="button" id="alternarGraficos" class="botao-secundario" aria-expanded="true">
+                    Ocultar gráficos
+                </button>
                 <button type="button" id="sair" class="botao-sair">Sair</button>
             </div>
 
@@ -169,6 +267,23 @@
                 Carregando...
             </div>
 
+            <aside class="menu-graficos" id="menuGraficos" aria-label="Gráficos de acompanhamento">
+                <div class="menu-graficos-topo">
+                    <strong>Acompanhamento dos planos (clique numa barra para filtrar)</strong>
+                    <button type="button" id="limparFiltro" class="botao-secundario" style="padding:7px 12px; display:none;">
+                        Limpar filtro
+                    </button>
+                </div>
+                <div class="menu-graficos-corpo" id="conteudoGraficos">
+                    <div class="kpis" id="kpisEnvios"></div>
+                    <div class="grade-graficos">
+                        <div class="grafico-box" id="graficoStatus"></div>
+                        <div class="grafico-box" id="graficoDisciplina"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <div id="filtroAtivo" class="filtro-ativo-barra" style="display:none;"></div>
             <div id="out"></div>
         </section>
     </main>
@@ -180,13 +295,21 @@
     <script>
         // TROQUE ESTE OBJETO EM CADA PÁGINA INDIVIDUAL
         const CONFIG_ETAPA = {
-        slug: "medio",
-        nome: "Ensino Médio",
-        apiUrl: "https://script.google.com/macros/s/AKfycbyg5iv5FWIGYMelhMpKv3W0seBNs1GfxXb9YIu5c4ZrJkY7OLA5SVgTWN7uRvWGWvJH/exec"
-        }; 
+            slug: "medio",
+            nome: "Ensino Médio",
+            apiUrl: "https://script.google.com/macros/s/AKfycbyg5iv5FWIGYMelhMpKv3W0seBNs1GfxXb9YIu5c4ZrJkY7OLA5SVgTWN7uRvWGWvJH/exec"
+        };
 
         const CODIGOS_AUTORIZADOS = ["038143", "Caetano@2027"];
         const CHAVE_SESSAO = "coordenapp_auth_" + CONFIG_ETAPA.slug;
+
+        const FALLBACKS = {
+            status: "Sem status",
+            disciplina: "Não informada"
+        };
+
+        let enviosCarregados = [];
+        let filtroAtivo = { campo: null, valor: null };
 
         document.title = "Coordenação — " + CONFIG_ETAPA.nome + " | COORDENAPP";
         document.querySelector("#tituloLogin").textContent = "Coordenação — " + CONFIG_ETAPA.nome;
@@ -209,6 +332,12 @@
                 : data.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
         }
 
+        function obterValorCampo(item, campo) {
+            const fallback = FALLBACKS[campo] || "";
+            const bruto = item && item[campo] != null ? String(item[campo]).trim() : "";
+            return bruto || fallback;
+        }
+
         function abrirPainel() {
             document.querySelector("#erroAcesso").style.display = "none";
             document.querySelector("#loginCoord").style.display = "none";
@@ -229,10 +358,17 @@
 
         function sairPainel() {
             sessionStorage.removeItem(CHAVE_SESSAO);
+            enviosCarregados = [];
+            filtroAtivo = { campo: null, valor: null };
             document.querySelector("#painel").style.display = "none";
             document.querySelector("#loginCoord").style.display = "block";
             document.querySelector("#codigoAcesso").value = "";
             document.querySelector("#out").innerHTML = "";
+            document.querySelector("#kpisEnvios").innerHTML = "";
+            document.querySelector("#graficoStatus").innerHTML = "";
+            document.querySelector("#graficoDisciplina").innerHTML = "";
+            document.querySelector("#filtroAtivo").style.display = "none";
+            document.querySelector("#limparFiltro").style.display = "none";
             document.querySelector("#codigoAcesso").focus();
         }
 
@@ -249,7 +385,11 @@
                 const dados = await resposta.json();
                 if (!dados || dados.ok !== true) throw new Error("Resposta inválida da API.");
 
-                renderEnvios(Array.isArray(dados.envios) ? dados.envios : []);
+                enviosCarregados = Array.isArray(dados.envios) ? dados.envios : [];
+                filtroAtivo = { campo: null, valor: null };
+
+                renderGraficos(enviosCarregados);
+                renderEnvios(enviosCarregados);
                 status.textContent = "Envios atualizados (" + CONFIG_ETAPA.nome + ").";
             } catch (erro) {
                 console.error(erro);
@@ -259,16 +399,111 @@
             }
         }
 
+        function agregarContagem(lista, campo) {
+            const mapa = {};
+            for (const item of lista) {
+                const chave = obterValorCampo(item, campo);
+                mapa[chave] = (mapa[chave] || 0) + 1;
+            }
+            return mapa;
+        }
+
+        function renderBarras(container, titulo, mapa, campo) {
+            const entradas = Object.entries(mapa).sort(function (a, b) { return b[1] - a[1]; });
+            const max = Math.max(1, ...entradas.map(function (e) { return e[1]; }));
+
+            container.innerHTML = "<h3>" + escapar(titulo) + "</h3>";
+
+            if (!entradas.length) {
+                container.insertAdjacentHTML("beforeend", "<p>Sem registros.</p>");
+                return;
+            }
+
+            for (const [rotulo, qtd] of entradas) {
+                const pct = Math.round((qtd / max) * 100);
+                const ativo = filtroAtivo.campo === campo && filtroAtivo.valor === rotulo;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "barra-item" + (ativo ? " ativo" : "");
+                btn.innerHTML =
+                    "<span class='barra-rotulo' title='" + escapar(rotulo) + "'>" + escapar(rotulo) + "</span>" +
+                    "<span class='barra-trilha'><span class='barra-preenchida' style='width:" + pct + "%'></span></span>" +
+                    "<strong class='barra-valor'>" + qtd + "</strong>";
+
+                btn.addEventListener("click", function () {
+                    if (filtroAtivo.campo === campo && filtroAtivo.valor === rotulo) {
+                        filtroAtivo = { campo: null, valor: null };
+                    } else {
+                        filtroAtivo = { campo: campo, valor: rotulo };
+                    }
+                    renderGraficos(enviosCarregados);
+                    renderEnvios(enviosCarregados);
+                });
+
+                container.appendChild(btn);
+            }
+        }
+
+        function renderGraficos(envios) {
+            const professores = new Set(
+                envios
+                    .map(function (e) { return e && e.professor != null ? String(e.professor).trim() : ""; })
+                    .filter(Boolean)
+            );
+            const comArquivo = envios.filter(function (e) { return Boolean(e && e.fileUrl); }).length;
+
+            document.querySelector("#kpisEnvios").innerHTML =
+                "<div class='kpi'><span>Total de planos</span><strong>" + envios.length + "</strong></div>" +
+                "<div class='kpi'><span>Professores</span><strong>" + professores.size + "</strong></div>" +
+                "<div class='kpi'><span>Com link de arquivo</span><strong>" + comArquivo + "</strong></div>";
+
+            renderBarras(
+                document.querySelector("#graficoStatus"),
+                "Por status",
+                agregarContagem(envios, "status"),
+                "status"
+            );
+
+            renderBarras(
+                document.querySelector("#graficoDisciplina"),
+                "Por disciplina",
+                agregarContagem(envios, "disciplina"),
+                "disciplina"
+            );
+
+            const botaoLimpar = document.querySelector("#limparFiltro");
+            const barraFiltro = document.querySelector("#filtroAtivo");
+
+            if (filtroAtivo.campo && filtroAtivo.valor) {
+                botaoLimpar.style.display = "inline-block";
+                barraFiltro.style.display = "flex";
+                barraFiltro.innerHTML =
+                    "<span>Filtro ativo: <strong>" + escapar(filtroAtivo.campo) + "</strong> = <strong>" +
+                    escapar(filtroAtivo.valor) + "</strong></span>";
+            } else {
+                botaoLimpar.style.display = "none";
+                barraFiltro.style.display = "none";
+                barraFiltro.innerHTML = "";
+            }
+        }
+
         function renderEnvios(envios) {
             const saida = document.querySelector("#out");
-            if (!envios.length) {
+            const lista = (filtroAtivo.campo && filtroAtivo.valor)
+                ? envios.filter(function (item) {
+                    return obterValorCampo(item, filtroAtivo.campo) === filtroAtivo.valor;
+                })
+                : envios;
+
+            if (!lista.length) {
                 saida.innerHTML = "<h2>Nenhum plano enviado — " + escapar(CONFIG_ETAPA.nome) + "</h2>";
                 return;
             }
 
-            const linhas = envios.map(function (envio) {
-                let arquivo = escapar(envio.arquivo || "Plano pendente");
-                if (envio.fileUrl) {
+            const linhas = lista.map(function (envio) {
+                let arquivo = escapar((envio && envio.arquivo) || "Plano pendente");
+                if (envio && envio.fileUrl) {
                     try {
                         const u = new URL(envio.fileUrl);
                         if (u.protocol === "https:" || u.protocol === "http:") {
@@ -280,13 +515,13 @@
 
                 return (
                     "<tr>" +
-                    "<td>" + escapar(envio.professor) + "</td>" +
-                    "<td>" + escapar(envio.turma) + "</td>" +
-                    "<td>" + escapar(envio.disciplina) + "</td>" +
-                    "<td>" + escapar(formatarData(envio.dataPlano)) + "</td>" +
+                    "<td>" + escapar(envio && envio.professor) + "</td>" +
+                    "<td>" + escapar(envio && envio.turma) + "</td>" +
+                    "<td>" + escapar(envio && envio.disciplina) + "</td>" +
+                    "<td>" + escapar(formatarData(envio && envio.dataPlano)) + "</td>" +
                     "<td>" + arquivo + "</td>" +
-                    "<td>" + escapar(envio.status) + "</td>" +
-                    "<td>" + escapar(formatarData(envio.dataHora)) + "</td>" +
+                    "<td>" + escapar(envio && envio.status) + "</td>" +
+                    "<td>" + escapar(formatarData(envio && envio.dataHora)) + "</td>" +
                     "</tr>"
                 );
             }).join("");
@@ -296,6 +531,20 @@
                 "<th>Professor</th><th>Turma</th><th>Disciplina</th><th>Data do plano</th><th>Arquivo</th><th>Status</th><th>Enviado em</th>" +
                 "</tr></thead><tbody>" + linhas + "</tbody></table></div>";
         }
+
+        document.querySelector("#alternarGraficos").addEventListener("click", function () {
+            const corpo = document.querySelector("#conteudoGraficos");
+            const visivel = corpo.style.display !== "none";
+            corpo.style.display = visivel ? "none" : "grid";
+            this.setAttribute("aria-expanded", visivel ? "false" : "true");
+            this.textContent = visivel ? "Mostrar gráficos" : "Ocultar gráficos";
+        });
+
+        document.querySelector("#limparFiltro").addEventListener("click", function () {
+            filtroAtivo = { campo: null, valor: null };
+            renderGraficos(enviosCarregados);
+            renderEnvios(enviosCarregados);
+        });
 
         document.querySelector("#entrar").addEventListener("click", liberarPainel);
         document.querySelector("#codigoAcesso").addEventListener("keydown", function (e) {
