@@ -1,12 +1,149 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Painel do Professor — COORDENAPP</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google-site-verification"
+    content="b8KaHWImWWwd-xVgA1gPscMohoivbbYUoVa5B4isd_s">
+    <title>Painel do Professor — COORDENAPP</title>
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #172b4d;
+            background: #f4f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 30px 20px;
+            background: #153e75;
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 3vw, 2rem);
+        }
+
+        header span {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        main {
+            max-width: 1080px;
+            margin: 40px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #d9e2ef;
+            border-radius: 14px;
+            padding: 35px 25px;
+            margin: 18px auto;
+            box-shadow: 0 4px 16px #1d355710;
+            text-align: center;
+            max-width: 650px;
+        }
+
+        .card h2 {
+            color: #153e75;
+            margin-top: 0;
+        }
+
+        .card p {
+            color: #52657d;
+            line-height: 1.6;
+        }
+
+        .botoes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            margin-top: 30px;
+        }
+
+        .botao {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 10px;
+            background: #1a73e8;
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.3s ease,
+                        transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .botao:hover {
+            background: #1558b0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px #00000020;
+        }
+
+        .botao:focus-visible {
+            outline: 3px solid #ffbf47;
+            outline-offset: 3px;
+        }
+
+        .botao.coordenador {
+            background: #153e75;
+        }
+
+        .botao.coordenador:hover {
+            background: #0d2c55;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #52657d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin-top: 20px;
+            }
+
+            .card {
+                padding: 25px 18px;
+            }
+
+            .botao {
+                font-size: 1rem;
+                padding: 15px;
+            }
+        }
+  </style>
 </head>
+
 <body>
+
+    <header>
 <header><b>COORDENAPP</b><span>Planos de aula e acompanhamento pedagógico</span></header>
 <main>
   <section class="card" id="loginProfessor">
