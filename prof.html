@@ -345,6 +345,65 @@
             .btn {
                 width: 100%;
             }
+            /* BOTÕES NEON - ENVIO DOS PLANOS */
+
+.btn-neon {
+    color: #172b4d;
+    font-weight: 800;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 13px 22px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 8px var(--neon),
+                0 0 16px var(--neon);
+}
+
+/* Ensino Fundamental - Amarelo Neon */
+.btn-amarelo {
+    --neon: #eaff00;
+    background: #eaff00;
+    border-color: #d4e600;
+}
+
+/* Ensino Médio - Verde Neon */
+.btn-verde {
+    --neon: #39ff14;
+    background: #39ff14;
+    border-color: #25d60b;
+}
+
+/* Ensino Técnico - Laranja Neon */
+.btn-laranja {
+    --neon: #ff8c00;
+    background: #ff8c00;
+    border-color: #e67e00;
+}
+
+/* Efeito luminoso ao passar o mouse */
+.btn-neon:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 12px var(--neon),
+                0 0 25px var(--neon),
+                0 0 40px var(--neon);
+    filter: brightness(1.08);
+}
+
+/* Efeito ao clicar */
+.btn-neon:active {
+    transform: scale(0.97);
+}
+
+/* Acessibilidade */
+.btn-neon:focus-visible {
+    outline: 3px solid #153e75;
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-neon {
+        transition: none;
+    }
+}
         }
     </style>
 </head>
@@ -425,24 +484,53 @@
             </div>
         </section>
 
-        <!-- 2. Envio de plano pronto -->
-        <section class="faixa" id="sec-envio" aria-labelledby="t-envio">
-            <small>Área do Professor &middot; 02</small>
-            <h2 id="t-envio">Envio de plano de aula pronto</h2>
-            <p>Já tem o PDF pronto? Escolha o formulário correspondente à etapa de ensino:</p>
-            <div class="botoes">
-                <a class="btn btn-secundario" href="https://forms.gle/FZvnmXzidnMc7vq27" target="_blank" rel="noopener noreferrer">
-                    Ensino Fundamental
-                </a>
-                <a class="btn btn-secundario" href="https://forms.gle/85jqm4ykP8sGZWiV9" target="_blank" rel="noopener noreferrer">
-                    Ensino Médio
-                </a>
-                <a class="btn btn-secundario" href="https://forms.gle/hbzD61mjLQcKfD6i9" target="_blank" rel="noopener noreferrer">
-                    Ensino Técnico
-                </a>
-            </div>
-        </section>
+       <!-- 2. Envio de plano pronto -->
+<section class="faixa" id="sec-envio" aria-labelledby="t-envio">
 
+    <small>Área do Professor &middot; 02</small>
+
+    <h2 id="t-envio">Envio de plano de aula pronto</h2>
+
+    <p>
+        Já tem o PDF pronto? Escolha o formulário
+        correspondente à etapa de ensino:
+    </p>
+
+    <div class="botoes">
+
+        <!-- Ensino Fundamental - Amarelo Neon -->
+        <a
+            class="btn btn-neon btn-amarelo"
+            href="https://forms.gle/FZvnmXzidnMc7vq27"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            Ensino Fundamental
+        </a>
+
+        <!-- Ensino Médio - Verde Neon -->
+        <a
+            class="btn btn-neon btn-verde"
+            href="https://forms.gle/85jqm4ykP8sGZWiV9"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            Ensino Médio
+        </a>
+
+        <!-- Ensino Técnico - Laranja Neon -->
+        <a
+            class="btn btn-neon btn-laranja"
+            href="https://forms.gle/hbzD61mjLQcKfD6i9"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            Ensino Técnico
+        </a>
+
+    </div>
+
+</section>
         <!-- Certidões de Antecedentes Criminais (antes de documentos institucionais) -->
         <section class="faixa" id="sec-certidoes" aria-labelledby="t-certidoes">
             <small>Consulta Oficial</small>
