@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Área do Professor — COORDENAPP</title>
+
+    <style>
+        :root {
+            --azul-topo: #153e75;
+            --faixa-bg: #113a5d;
+            --dourado: #f4b942;
+            --dourado-hover: #e0a42b;
+            --borda: #d9e2ef;
+            --fundo: #f4f7fb;
+            --texto: #172b4d;
+            --muted: #52657d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--texto);
+            background: var(--fundo);
+        }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            padding: 26px 20px;
+            background: var(--azul-topo);
+            color: #ffffff;
+            text-align: center;
+        }
+
+        header b {
+            font-size: 1.45rem;
+            letter-spacing: 0.04em;
+        }
+
+        header span {
+            font-size: 0.98rem;
+            opacity: 0.92;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 34px auto;
+            padding: 0 18px;
+            display: grid;
+            gap: 20px;
+        }
+
+        .barra-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .voltar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            font-weight: 700;
+            color: var(--azul-topo);
+            background: #ffffff;
+            border: 1px solid var(--borda);
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+
+        .voltar:hover {
+            background: #eef4fb;
+        }
+
+        .faixa {
+            background: var(--faixa-bg);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 32px 34px;
+            box-shadow: 0 10px 26px rgba(17, 58, 93, 0.14);
+            display: grid;
+            gap: 10px;
+        }
+
+        .faixa small {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .faixa h1,
+        .faixa h2 {
+            margin: 0;
+            font-size: clamp(1.55rem, 3vw, 2.2rem);
+            line-height: 1.15;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .faixa p {
+            margin: 2px 0 6px;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 1rem;
+            line-height: 1.5;
+            max-width: 68ch;
+        }
+
+        .botoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.98rem;
+            padding: 13px 22px;
+            border-radius: 10px;
+            transition: transform 0.12s ease, background 0.18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primario {
+            background: var(--dourado);
+            color: #172b4d;
+        }
+
+        .btn-primario:hover {
+            background: var(--dourado-hover);
+        }
+
+        .btn-secundario {
+            background: #eef4fb;
+            color: #172b4d;
+        }
+
+        .btn-secundario:hover {
+            background: #dce8f7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 26px 16px 34px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 640px) {
+            .faixa {
+                padding: 24px 20px;
+                border-radius: 14px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <b>COORDENAPP</b>
+        <span>Planos de aula e acompanhamento pedagógico</span>
+    </header>
+
+    <main>
+        <div class="barra-topo">
+            <a class="voltar" href="./">← Voltar ao início</a>
+        </div>
+
+        <!-- 1. Preenchimento -->
+        <section class="faixa" aria-labelledby="t-plano">
+            <small>Área do Professor · 01</small>
+            <h1 id="t-plano">Plano de aula — preenchimento</h1>
+            <p>Complete o modelo online, salve em PDF e depois envie pelo formulário da sua etapa.</p>
+            <div class="botoes">
+                <a class="btn btn-primario" href="https://eecaetano.github.io/COORDENAPP/plano">
+                    Abrir preenchimento
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. Envio de plano pronto -->
+        <section class="faixa" aria-labelledby="t-envio">
+            <small>Área do Professor · 02</small>
+            <h2 id="t-envio">Envio de Plano de aula pronto</h2>
+            <p>Já tem o PDF pronto? Escolha o formulário correspondente à etapa de ensino:</p>
+            <div class="botoes">
+                <a class="btn btn-secundario" href="https://forms.gle/FZvnmXzidnMc7vq27" target="_blank" rel="noopener noreferrer">
+                    E EFAF (Fundamental)
+                </a>
+                <a class="btn btn-secundario" href="https://forms.gle/85jqm4ykP8sGZWiV9" target="_blank" rel="noopener noreferrer">
+                    E Médio
+                </a>
+                <a class="btn btn-secundario" href="https://forms.gle/hbzD61mjLQcKfD6i9" target="_blank" rel="noopener noreferrer">
+                    E Técnico
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. Documentos institucionais -->
+        <section class="faixa" aria-labelledby="t-docs">
+            <small>Área do Professor · 03</small>
+            <h2 id="t-docs">Envio de documentos institucionais</h2>
+            <p>Encaminhe declarações, comprovantes e demais documentos solicitados pela escola.</p>
+            <div class="botoes">
+                <a class="btn btn-primario" href="https://docs.google.com/forms/d/e/1FAIpQLScasIS0aVAmw2hRwumls9-XcMD2vRGfpvbcV43niCdPjiHEaw/viewform?usp=sharing&ouid=116159942492594355151" target="_blank" rel="noopener noreferrer">
+                    Enviar documento
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Escola Estadual Caetano de Campos
+    </footer>
+</body>
+</html>
