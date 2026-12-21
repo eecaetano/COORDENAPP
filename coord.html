@@ -127,6 +127,30 @@
             outline-offset: 3px;
         }
 
+        .etapas-consulta {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0 12px;
+        }
+
+        .botao-etapa {
+            background: #eef4fb;
+            color: #153e75;
+            border: 1px solid #b8cae2;
+        }
+
+        .botao-etapa:hover {
+            background: #dce8f7;
+        }
+
+        .botao-etapa[aria-selected="true"] {
+            background: #153e75;
+            color: #ffffff;
+            border-color: #153e75;
+        }
+
         .notice {
             margin: 20px 0;
             padding: 14px;
@@ -149,7 +173,7 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: 10px;
-            margin-top: 20px;
+            margin-top: 16px;
         }
 
         .botao-sair {
@@ -234,7 +258,6 @@
 
 <body>
 
-    <!-- CABEÇALHO CENTRALIZADO -->
     <header>
         <b>COORDENAPP</b>
         <span>Planos de aula e acompanhamento pedagógico</span>
@@ -275,21 +298,32 @@
         <section class="card" id="painel" style="display:none;">
 
             <h1>Envios de planos de aula</h1>
+            <p>Selecione a etapa de ensino para consultar a planilha correspondente no Google Drive.</p>
+
+            <div class="etapas-consulta" role="tablist" aria-label="Etapas de ensino">
+                <button type="button" class="botao-etapa" data-etapa="fundamental" role="tab" aria-selected="false">
+                    1. Ensino Fundamental
+                </button>
+                <button type="button" class="botao-etapa" data-etapa="medio" role="tab" aria-selected="false">
+                    2. Ensino Médio
+                </button>
+                <button type="button" class="botao-etapa" data-etapa="tecnico" role="tab" aria-selected="false">
+                    3. Ensino Técnico
+                </button>
+            </div>
 
             <div class="acoes">
-
                 <button type="button" id="atualizar">
-                    Atualizar envios
+                    Atualizar etapa ativa
                 </button>
 
                 <button type="button" id="sair" class="botao-sair">
                     Sair
                 </button>
-
             </div>
 
             <div id="status" class="notice" role="status" aria-live="polite">
-                Aguardando consulta...
+                Selecione uma etapa de ensino para consultar.
             </div>
 
             <div id="out"></div>
@@ -303,18 +337,29 @@
     </footer>
 
     <script>
-        // CONFIGURAÇÕES DE ACESSO
-
         const CODIGO_PROFESSOR = "038143";
         const CODIGO_ADMINISTRADOR = "Caetano@2027";
 
-        // ENDEREÇO DA API GOOGLE APPS SCRIPT
-        const API_URL = "https://script.google.com/macros/s/AKfycbxm-ch4vGaplBG6UHo9DhjMnfOz7OgfYTtIc-frTbVIvygTe3IwiDQVBizfHtn7wVVPEA/exec";
+        // APIs PRÓPRIAS POR ETAPA (SUBSTITUA PELAS IMPLANTAÇÕES DE CADA PLANILHA)
+        const APIS_POR_ETAPA = {
+            fundamental: {
+                nome: "Ensino Fundamental",
+                apiUrl: "https://script.google.com/macros/s/AKfycbxm-ch4vGaplBG6UHo9DhjMnfOz7OgfYTtIc-frTbVIvygTe3IwiDQVBizfHtn7wVVPEA/exec"
+            },
+            medio: {
+                nome: "Ensino Médio",
+                apiUrl: "COLE_A_URL_DA_API_ENSINO_MEDIO_AQUI"
+            },
+            tecnico: {
+                nome: "Ensino Técnico",
+                apiUrl: "COLE_A_URL_DA_API_ENSINO_TECNICO_AQUI"
+            }
+        };
 
         const CHAVE_SESSAO = "coordenappPainelAutorizado";
+        const CHAVE_ETAPA = "coordenappEtapaAtiva";
 
-
-        // PROTEÇÃO DE CONTEÚDO HTML
+        let etapaAtiva = sessionStorage.getItem(CHAVE_ETAPA) || "fundamental";
 
         function escapar(v) {
             return String(v == null ? "" : v)
@@ -325,110 +370,93 @@
                 .replace(/'/g, "&#39;");
         }
 
-
-        // LIBERAR ACESSO AO PAINEL
+        function atualizarAbasEtapa() {
+            document.querySelectorAll(".botao-etapa").forEach(function (botao) {
+                const ativa = botao.dataset.etapa === etapaAtiva;
+                botao.setAttribute("aria-selected", ativa ? "true" : "false");
+            });
+        }
 
         function liberarPainel() {
-
-            const codigo = document
-                .querySelector("#codigoAcesso")
-                .value.trim();
+            const codigo = document.querySelector("#codigoAcesso").value.trim();
 
             let perfil = "";
-
-            if (codigo === CODIGO_PROFESSOR) {
-                perfil = "professor";
-            }
-
-            if (codigo === CODIGO_ADMINISTRADOR) {
-                perfil = "administrador";
-            }
+            if (codigo === CODIGO_PROFESSOR) perfil = "professor";
+            if (codigo === CODIGO_ADMINISTRADOR) perfil = "administrador";
 
             if (!perfil) {
-
-                document.querySelector("#erroAcesso")
-                    .style.display = "block";
-
+                document.querySelector("#erroAcesso").style.display = "block";
                 document.querySelector("#codigoAcesso").focus();
-
                 return;
             }
 
             sessionStorage.setItem(CHAVE_SESSAO, perfil);
-
             abrirPainel();
         }
 
-
-        // ABRIR PAINEL
-
         function abrirPainel() {
+            document.querySelector("#erroAcesso").style.display = "none";
+            document.querySelector("#loginProfessor").style.display = "none";
+            document.querySelector("#painel").style.display = "block";
 
-            document.querySelector("#erroAcesso")
-                .style.display = "none";
-
-            document.querySelector("#loginProfessor")
-                .style.display = "none";
-
-            document.querySelector("#painel")
-                .style.display = "block";
-
-            carregarEnvios();
+            atualizarAbasEtapa();
+            carregarEnvios(etapaAtiva);
         }
 
-
-        // VERIFICAR SESSÃO EXISTENTE
-
         function verificarAcesso() {
-
             const perfil = sessionStorage.getItem(CHAVE_SESSAO);
-
-            if (
-                perfil === "professor" ||
-                perfil === "administrador"
-            ) {
+            if (perfil === "professor" || perfil === "administrador") {
                 abrirPainel();
             }
         }
 
-
-        // SAIR DO PAINEL
-
         function sairPainel() {
-
             sessionStorage.removeItem(CHAVE_SESSAO);
-
-            document.querySelector("#painel")
-                .style.display = "none";
-
-            document.querySelector("#loginProfessor")
-                .style.display = "block";
-
+            document.querySelector("#painel").style.display = "none";
+            document.querySelector("#loginProfessor").style.display = "block";
             document.querySelector("#codigoAcesso").value = "";
-
             document.querySelector("#out").innerHTML = "";
-
             document.querySelector("#codigoAcesso").focus();
         }
 
-
-        // CONSULTAR ENVIOS NO GOOGLE DRIVE
-
-        async function carregarEnvios() {
-
+        async function carregarEnvios(chaveEtapa = etapaAtiva) {
+            const config = APIS_POR_ETAPA[chaveEtapa];
             const status = document.querySelector("#status");
+            const saida = document.querySelector("#out");
 
-            status.textContent = "Consultando envios no Google Drive...";
+            if (!config) {
+                status.textContent = "Etapa inválida.";
+                return;
+            }
+
+            etapaAtiva = chaveEtapa;
+            sessionStorage.setItem(CHAVE_ETAPA, etapaAtiva);
+            atualizarAbasEtapa();
+
+            if (!config.apiUrl || config.apiUrl.startsWith("COLE_A_URL_")) {
+                saida.innerHTML = "";
+                status.innerHTML =
+                    "<strong>API não configurada para " + escapar(config.nome) + ".</strong>" +
+                    "<br>Informe a URL do Google Apps Script dessa etapa em <code>APIS_POR_ETAPA</code>.";
+                return;
+            }
+
+            status.textContent = "Consultando " + config.nome + " no Google Drive...";
 
             try {
+                const separador = config.apiUrl.includes("?") ? "&" : "?";
+                const urlConsulta =
+                    config.apiUrl +
+                    separador +
+                    "acao=envios&etapa=" +
+                    encodeURIComponent(chaveEtapa) +
+                    "&t=" +
+                    Date.now();
 
-                const resposta = await fetch(
-                    API_URL + "?acao=envios&t=" + Date.now(),
-                    {
-                        method: "GET",
-                        cache: "no-store"
-                    }
-                );
+                const resposta = await fetch(urlConsulta, {
+                    method: "GET",
+                    cache: "no-store"
+                });
 
                 if (!resposta.ok) {
                     throw new Error("HTTP " + resposta.status);
@@ -440,36 +468,21 @@
                     throw new Error("Resposta inválida da API.");
                 }
 
-                renderEnvios(
-                    Array.isArray(dados.envios)
-                        ? dados.envios
-                        : []
-                );
+                renderEnvios(Array.isArray(dados.envios) ? dados.envios : [], config.nome);
 
                 status.textContent =
-                    "Envios atualizados. Fonte: COORDENAPP / Google Drive.";
-
+                    "Envios atualizados (" + config.nome + "). Fonte: COORDENAPP / Google Drive.";
             } catch (erro) {
-
                 console.error(erro);
-
                 status.innerHTML =
-                    "<strong>Não foi possível consultar os envios.</strong>" +
-                    "<br>Verifique a implantação da API COORDENAPP e tente novamente.";
+                    "<strong>Não foi possível consultar " + escapar(config.nome) + ".</strong>" +
+                    "<br>Verifique a implantação da API dessa etapa e tente novamente.";
             }
         }
 
-
-        // FORMATAR DATA
-
         function formatarData(valor) {
-
-            if (!valor) {
-                return "";
-            }
-
+            if (!valor) return "";
             const data = new Date(valor);
-
             return Number.isNaN(data.getTime())
                 ? escapar(valor)
                 : data.toLocaleString("pt-BR", {
@@ -478,38 +491,24 @@
                 });
         }
 
-
-        // EXIBIR ENVIOS
-
-        function renderEnvios(envios) {
-
+        function renderEnvios(envios, nomeEtapa) {
             const saida = document.querySelector("#out");
 
             if (!envios.length) {
-
-                saida.innerHTML = "<h2>Nenhum plano enviado</h2>";
-
+                saida.innerHTML = "<h2>Nenhum plano enviado — " + escapar(nomeEtapa) + "</h2>";
                 return;
             }
 
             const linhas = envios.map(function (envio) {
-
                 let arquivo;
 
                 if (envio.fileUrl) {
-
                     let urlSegura = "";
-
                     try {
                         const url = new URL(envio.fileUrl);
-
-                        if (
-                            url.protocol === "https:" ||
-                            url.protocol === "http:"
-                        ) {
+                        if (url.protocol === "https:" || url.protocol === "http:") {
                             urlSegura = url.href;
                         }
-
                     } catch (erro) {
                         urlSegura = "";
                     }
@@ -520,16 +519,14 @@
                           escapar(envio.arquivo || "Abrir PDF") +
                           "</a>"
                         : escapar(envio.arquivo || "PDF pendente");
-
                 } else {
-
                     arquivo = escapar(envio.arquivo || "PDF pendente");
                 }
 
                 return (
                     "<tr>" +
                     "<td>" + escapar(envio.professor) + "</td>" +
-                    "<td>" + escapar(envio.etapa) + "</td>" +
+                    "<td>" + escapar(envio.etapa || nomeEtapa) + "</td>" +
                     "<td>" + escapar(envio.turma) + "</td>" +
                     "<td>" + escapar(envio.disciplina) + "</td>" +
                     "<td>" + arquivo + "</td>" +
@@ -537,10 +534,10 @@
                     "<td>" + escapar(formatarData(envio.dataHora)) + "</td>" +
                     "</tr>"
                 );
-
             }).join("");
 
             saida.innerHTML =
+                "<h2>Planos — " + escapar(nomeEtapa) + "</h2>" +
                 "<div class='tabela-container'>" +
                     "<table>" +
                         "<thead>" +
@@ -561,31 +558,27 @@
                 "</div>";
         }
 
+        document.querySelector("#entrar").addEventListener("click", liberarPainel);
 
-        // EVENTOS DOS BOTÕES
+        document.querySelector("#codigoAcesso").addEventListener("keydown", function (evento) {
+            if (evento.key === "Enter") {
+                liberarPainel();
+            }
+        });
 
-        document.querySelector("#entrar")
-            .addEventListener("click", liberarPainel);
-
-        document.querySelector("#codigoAcesso")
-            .addEventListener("keydown", function (evento) {
-
-                if (evento.key === "Enter") {
-                    liberarPainel();
-                }
+        document.querySelectorAll(".botao-etapa").forEach(function (botao) {
+            botao.addEventListener("click", function () {
+                carregarEnvios(botao.dataset.etapa);
             });
+        });
 
-        document.querySelector("#atualizar")
-            .addEventListener("click", carregarEnvios);
+        document.querySelector("#atualizar").addEventListener("click", function () {
+            carregarEnvios(etapaAtiva);
+        });
 
-        document.querySelector("#sair")
-            .addEventListener("click", sairPainel);
-
-
-        // INICIALIZAÇÃO
+        document.querySelector("#sair").addEventListener("click", sairPainel);
 
         verificarAcesso();
-
     </script>
 
 </body>
