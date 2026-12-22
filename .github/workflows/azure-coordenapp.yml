@@ -35,3 +35,20 @@ jobs:
 
       - name: Compilar Next.js
         run: pnpm run build
+      - name: Preparar pacote standalone
+        run: |
+          mkdir -p deploy
+          cp -a .next-build/standalone/. deploy/
+
+          if [ -d public ]; then
+            cp -a public deploy/
+          fi
+
+          mkdir -p deploy/.next-build
+
+          if [ -d .next-build/static ]; then
+            cp -a .next-build/static deploy/.next-build/
+          fi
+
+          test -f deploy/server.js
+          echo "Pacote standalone preparado"
