@@ -227,15 +227,52 @@
             button { font-size: 0.95rem; }
             table { font-size: 0.85rem; }
         }
+    /* CABEÇALHO EXTERNO DO PAINEL */
+    .titulo-cabecalho {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 18px;
+    text-align: left;
+}
+/* CABEÇALHO DA ESCOLA */
+header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: left;
+}
+
+.cabecalho-conteudo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    text-align: left;
+}
+
+.cabecalho-conteudo b {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.cabecalho-conteudo span {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.4;
+}
     </style>
 </head>
-
 <body>
-    <header>
-       <b>Escola Caetano de Campos</b>
-        <span>Planos de aula e acompanhamento pedagógico</span>
-    </header>
-
+  <header>
+    <div class="cabecalho-conteudo">
+        <b>Escola Caetano de Campos</b>
+        <span id="subtituloCabecalho" style="display:none;">
+            Planos de aula e acompanhamento pedagógico
+        </span>
+    </div>
+</header>
     <main>
         <section class="card" id="loginCoord">
             <small>ACESSO RESTRITO</small>
@@ -331,6 +368,9 @@
             document.querySelector("#erroAcesso").style.display = "none";
             document.querySelector("#loginCoord").style.display = "none";
             document.querySelector("#painel").style.display = "block";
+             // Exibir subtítulo após o acesso autorizado
+            document.querySelector("#subtituloCabecalho").style.display = "block";
+
             carregarEnvios();
         }
 
@@ -346,7 +386,8 @@
         }
 
         function sairPainel() {
-            sessionStorage.removeItem(CHAVE_SESSAO);
+            // Ocultar subtítulo ao sair do painel
+            document.querySelector("#subtituloCabecalho").style.display = "none";sessionStorage.removeItem(CHAVE_SESSAO);
             enviosCarregados = [];
             filtroAtivo = { campo: null, valor: null };
             document.querySelector("#painel").style.display = "none";
