@@ -1,0 +1,26 @@
+{
+    "id": "/COORDENAPP/",
+    "name": "Escola Estadual Caetano de Campos - COORDENAPP",
+    "short_name": "COORDENAPP",
+    "description": "Portal de acesso aos ambientes de professores e coordenadores da Escola Estadual Caetano de Campos.",
+    "lang": "pt-BR",
+    "start_url": "/COORDENAPP/",
+    "scope": "/COORDENAPP/",
+    "display": "standalone",
+    "background_color": "#f4f7fb",
+    "theme_color": "#153e75",
+    "icons": [
+        {
+            "src": "/COORDENAPP/image/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/COORDENAPP/image/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
