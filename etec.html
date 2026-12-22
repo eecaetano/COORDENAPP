@@ -274,35 +274,86 @@
             button { font-size: 0.95rem; }
             table { font-size: 0.85rem; }
         }
+        /* CABEÇALHO INTERNO DO PAINEL RESTRITO */
+
+#painel {
+    max-width: 1080px;
+    padding: 0 0 30px;
+    overflow: hidden;
+}
+
+.cabecalho-painel {
+    width: 100%;
+    background: #153e75;
+    color: white;
+    padding: 22px 20px;
+    border-radius: 14px 14px 0 0;
+}
+
+.titulo-cabecalho {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.cabecalho-painel .menu-horizontal {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 100%;
+}
+
+#painel > h1,
+#painel > p {
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+#painel > .acoes,
+#painel > .notice,
+#painel > .menu-graficos,
+#painel > .filtro-ativo-barra,
+#painel > #out {
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 800px) {
+    .cabecalho-painel .menu-horizontal {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .cabecalho-painel {
+        padding: 18px 12px;
+    }
+
+    .cabecalho-painel .menu-horizontal {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cabecalho-painel .menu-horizontal a {
+        font-size: 0.78rem;
+        padding: 12px 6px;
+    }
+
+    .titulo-cabecalho {
+        font-size: 1rem;
+    }
+}
     </style>
 </head>
 
 <body>
+ <body>
     <header>
         <div class="marca-header">
             <b>COORDENAPP</b>
         </div>
-
-        <nav class="menu-horizontal" aria-label="Links do Ensino Técnico">
-            <a href="https://caetanodecampos.my.canva.site/etec" target="_blank" rel="noopener noreferrer">
-                Acesso ETEC
-            </a>
-            <a href="https://caetanodecampos.my.canva.site/" target="_blank" rel="noopener noreferrer">
-                Horários 2027
-            </a>
-            <a href="https://www.educacao.sp.gov.br/urecapivari/comunicados_ure/ensino%20profissional_e_tecnico" target="_blank" rel="noopener noreferrer">
-                Ed Prof Informativos
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1MGTyRTcrkfNz125YRuBcsYjgYBQ518Js/edit?gid=1089530694#gid=1089530694" target="_blank" rel="noopener noreferrer">
-                Mat Digital
-            </a>
-            <a href="https://sistec.mec.gov.br/login/login" target="_blank" rel="noopener noreferrer">
-                SISTEC
-            </a>
-            <a href="#painel">
-                Envios ETEC
-            </a>
-        </nav>
     </header>
 
     <main>
@@ -320,8 +371,50 @@
             <p id="erroAcesso" style="display:none;" role="alert">Código incorreto.</p>
         </section>
 
-        <section class="card" id="painel" style="display:none;">
-            <h1 id="tituloPainel">Envios</h1>
+<section class="card" id="painel" style="display:none;">
+
+    <!-- CABEÇALHO INTERNO DO PAINEL RESTRITO -->
+    <div class="cabecalho-painel">
+
+        <div class="titulo-cabecalho">
+            COORDENAPP | ENSINO TÉCNICO
+        </div>
+
+        <nav class="menu-horizontal" aria-label="Menu do Ensino Técnico">
+
+            <a href="https://caetanodecampos.my.canva.site/etec"
+               target="_blank" rel="noopener noreferrer">
+                Acesso ETEC
+            </a>
+
+            <a href="https://caetanodecampos.my.canva.site/"
+               target="_blank" rel="noopener noreferrer">
+                Horários 2027
+            </a>
+
+            <a href="https://www.educacao.sp.gov.br/urecapivari/comunicados_ure/ensino%20profissional_e_tecnico"
+               target="_blank" rel="noopener noreferrer">
+                Ed Prof Informativos
+            </a>
+
+            <a href="https://docs.google.com/spreadsheets/d/1MGTyRTcrkfNz125YRuBcsYjgYBQ518Js/edit?gid=1089530694#gid=1089530694"
+               target="_blank" rel="noopener noreferrer">
+                Mat Digital
+            </a>
+
+            <a href="https://sistec.mec.gov.br/login/login"
+               target="_blank" rel="noopener noreferrer">
+                SISTEC
+            </a>
+
+            <a href="#out">
+                Envios ETEC
+            </a>
+
+        </nav>
+    </div>
+
+    <h1 id="tituloPainel">Envios</h1>
             <p id="subtituloPainel">Consulta direta da base desta coordenação no Google Drive.</p>
 
             <div class="acoes">
