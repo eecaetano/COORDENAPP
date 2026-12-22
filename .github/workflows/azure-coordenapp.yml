@@ -1,13 +1,14 @@
-name: COORDENAPP - Verificar Next.js
+name: COORDENAPP - Publicar no Azure
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
 
     defaults:
@@ -35,7 +36,8 @@ jobs:
 
       - name: Compilar Next.js
         run: pnpm run build
-      - name: Preparar pacote standalone
+
+      - name: Preparar pacote
         run: |
           mkdir -p deploy
           cp -a .next-build/standalone/. deploy/
@@ -51,4 +53,16 @@ jobs:
           fi
 
           test -f deploy/server.js
-          echo "Pacote standalone preparado"
+
+      - name: Autenticar no Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Publicar COORDENAPP
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: coordenapp-portal
+          package: portal/deploy
