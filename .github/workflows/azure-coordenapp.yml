@@ -39,7 +39,9 @@ jobs:
 
       - name: Preparar pacote
         run: |
+          rm -rf deploy
           mkdir -p deploy
+
           cp -a .next-build/standalone/. deploy/
 
           if [ -d public ]; then
@@ -54,6 +56,13 @@ jobs:
 
           test -f deploy/server.js
 
+          echo "Verificando dependencias..."
+
+          cd deploy
+
+          node -e "require('next')"
+
+          echo "Pacote validado!"
       - name: Autenticar no Azure
         uses: azure/login@v2
         with:
