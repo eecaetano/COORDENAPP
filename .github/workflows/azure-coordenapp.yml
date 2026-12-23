@@ -75,6 +75,18 @@ jobs:
           node -e "console.log(require.resolve('next'))"
 
           echo "Pacote preparado."
+        
+      - name: Validar pacote de producao
+        run: |
+          echo "Verificando servidor..."
+          test -f deploy/server.js
+
+          echo "Verificando Next.js..."
+          cd deploy
+          node -e "console.log(require.resolve('next'))"
+          node -e "console.log(require('next/package.json').version)"
+
+          echo "Pacote validado!"
 
       - name: Autenticar no Azure
         uses: azure/login@v2
