@@ -1,7 +1,13 @@
-name: COORDENAPP - Publicar no Azure
+name: COORDENAPP - Validar e Publicar no Azure
 
 on:
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar no Azure apos validar?"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -36,9 +42,8 @@ jobs:
 
       - name: Verificar dependencias
         run: |
-          echo "Verificando Next.js..."
           node -e "console.log(require.resolve('next'))"
-          echo "Dependencias verificadas."
+          node -e "console.log(require('next/package.json').version)"
 
       - name: Compilar Next.js
         run: pnpm run build
@@ -62,33 +67,54 @@ jobs:
 
           test -f deploy/server.js
 
-          echo "Verificando dependencias Next.js..."
-
-          cd deploy
-
-          if [ -f node_modules/next ] && [ ! -L node_modules/next ]; then
-            echo "Referencia invalida encontrada."
-            rm node_modules/next
-            ln -s "$(find node_modules/.pnpm -maxdepth 1 -type d -name 'next@*' | head -n 1)/node_modules/next" node_modules/next
-          fi
-
-          node -e "console.log(require.resolve('next'))"
-
-          echo "Pacote preparado."
-        
       - name: Validar pacote de producao
         run: |
-          echo "Verificando servidor..."
-          test -f deploy/server.js
+          set -eu
+
+          cd deploy
+
+          echo "Verificando arquivos..."
+          test -f server.js
+          test -d node_modules
 
           echo "Verificando Next.js..."
-          cd deploy
           node -e "console.log(require.resolve('next'))"
           node -e "console.log(require('next/package.json').version)"
+          node -e "require('next'); console.log('Next.js carregado')"
 
-          echo "Pacote validado!"
+          echo "Iniciando servidor standalone..."
+
+          PORT=3100 HOSTNAME=127.0.0.1 node server.js > /tmp/coordenapp-startup.log 2>&1 &
+          SERVER_PID=$!
+
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          OK=0
+
+          for i in $(seq 1 30); do
+            if curl --silent --fail --max-time 2 \
+              http://127.0.0.1:3100/ > /dev/null; then
+              OK=1
+              break
+            fi
+
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              break
+            fi
+
+            sleep 1
+          done
+
+          if [ "$OK" -ne 1 ]; then
+            echo "Falha ao iniciar o COORDENAPP."
+            cat /tmp/coordenapp-startup.log
+            exit 1
+          fi
+
+          echo "Servidor iniciado com sucesso!"
 
       - name: Autenticar no Azure
+        if: ${{ inputs.publicar }}
         uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -96,6 +122,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Publicar COORDENAPP
+        if: ${{ inputs.publicar }}
         uses: azure/webapps-deploy@v3
         with:
           app-name: coordenapp-portal
