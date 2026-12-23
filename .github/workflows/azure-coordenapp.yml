@@ -34,6 +34,12 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
+      - name: Verificar dependencias
+        run: |
+          echo "Verificando Next.js..."
+          node -e "console.log(require.resolve('next'))"
+          echo "Dependencias verificadas."
+
       - name: Compilar Next.js
         run: pnpm run build
 
