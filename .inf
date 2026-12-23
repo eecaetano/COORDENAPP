@@ -1,0 +1,8 @@
+Projeto: COORDENAPP
+Tecnologia: Next.js 16.5.3, Node.js 24 e pnpm 10
+Hospedagem: Azure App Service F1
+Erro original: SyntaxError: Unexpected token '.' ao carregar Next.js
+Correção testada: node-linker=hoisted
+Resultado: servidor funcionando no GitHub Actions
+Problema restante: Azure retorna 403 Site Disabled e bloqueios por falhas de inicialização
+Situação: versão corrigida ainda não implantada com sucesso
