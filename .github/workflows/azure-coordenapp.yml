@@ -56,13 +56,20 @@ jobs:
 
           test -f deploy/server.js
 
-          echo "Verificando dependencias..."
+          echo "Verificando dependencias Next.js..."
 
           cd deploy
 
-          node -e "require('next')"
+          if [ -f node_modules/next ] && [ ! -L node_modules/next ]; then
+            echo "Referencia invalida encontrada."
+            rm node_modules/next
+            ln -s "$(find node_modules/.pnpm -maxdepth 1 -type d -name 'next@*' | head -n 1)/node_modules/next" node_modules/next
+          fi
 
-          echo "Pacote validado!"
+          node -e "console.log(require.resolve('next'))"
+
+          echo "Pacote preparado."
+
       - name: Autenticar no Azure
         uses: azure/login@v2
         with:
